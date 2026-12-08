@@ -44,6 +44,7 @@ public class ClassSchedulePanel extends javax.swing.JPanel {
             if (!event.getValueIsAdjusting() && scheduleTable.getSelectedRow() >= 0) populateScheduleForm();
         });
         configureRenderers();
+        siakad.util.IndonesianUi.localize(this);
         refreshAll();
     }
 
@@ -324,7 +325,7 @@ public class ClassSchedulePanel extends javax.swing.JPanel {
         scheduleClassCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, focus);
-                if (value instanceof CourseClass courseClass) setText("Course class " + courseClass.getId());
+                if (value instanceof CourseClass courseClass) setText(siakad.util.IndonesianUi.translate("Course class " + courseClass.getId()));
                 return this;
             }
         });
@@ -382,7 +383,7 @@ public class ClassSchedulePanel extends javax.swing.JPanel {
             showError(exception);
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Delete course class ID " + id + "?", "Confirm delete",
+        if (JOptionPane.showConfirmDialog(this, "Hapus kelas mata kuliah dengan ID " + id + "?", "Konfirmasi Penghapusan",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         runAsync(() -> viewModel.deleteCourseClass(id), changed -> {
             mutationResult(changed, "Course class deleted.");
@@ -420,7 +421,7 @@ public class ClassSchedulePanel extends javax.swing.JPanel {
             showError(new IllegalArgumentException("Select a schedule row before deleting."));
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Delete the selected class schedule?", "Confirm delete",
+        if (JOptionPane.showConfirmDialog(this, "Hapus jadwal kelas yang dipilih?", "Konfirmasi Penghapusan",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         runAsync(() -> viewModel.deleteSchedule(classId, timeId), changed -> {
             mutationResult(changed, "Schedule deleted.");
@@ -528,14 +529,14 @@ public class ClassSchedulePanel extends javax.swing.JPanel {
     }
 
     private void mutationResult(boolean changed, String success) {
-        JOptionPane.showMessageDialog(this, changed ? success : "No row changed (record not found or unchanged).",
+        JOptionPane.showMessageDialog(this, siakad.util.IndonesianUi.translate(changed ? success : "No row changed (record not found or unchanged)."),
                 "SIAKAD", changed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
     }
 
     private void showError(Throwable exception) {
-        String message = exception.getMessage();
+        String message = siakad.util.IndonesianUi.errorMessage(exception, "Operasi tidak dapat diselesaikan.");
         JOptionPane.showMessageDialog(this, message == null ? exception.toString() : message,
-                "Operation failed", JOptionPane.ERROR_MESSAGE);
+                "Operasi Gagal", JOptionPane.ERROR_MESSAGE);
     }
 
     private record RefreshData(List<Course> courses, List<Lecturer> lecturers, List<Classroom> classrooms,

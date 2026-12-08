@@ -15,6 +15,7 @@ public class MasterDataPanel extends javax.swing.JPanel {
 
     public MasterDataPanel() {
         initComponents();
+        siakad.util.IndonesianUi.localize(this);
         pendingPanels.put(facultiesTab, FacultyPanel::new);
         pendingPanels.put(studyProgramsTab, StudyProgramPanel::new);
         pendingPanels.put(classroomsTab, ClassroomPanel::new);
@@ -113,9 +114,9 @@ public class MasterDataPanel extends javax.swing.JPanel {
         } catch (RuntimeException exception) {
             LOGGER.log(Level.SEVERE, "Could not initialize the " + title + " panel.", exception);
             JOptionPane.showMessageDialog(this,
-                    "Could not initialize the " + title + " panel: " + exception.getMessage()
-                            + ". Select another tab and return to retry.",
-                    "Panel initialization failed", JOptionPane.ERROR_MESSAGE);
+                    "Panel " + siakad.util.IndonesianUi.translate(title) + " tidak dapat dibuka."
+                            + " Pilih tab lain, lalu kembali untuk mencoba lagi.",
+                    "Gagal Membuka Panel", JOptionPane.ERROR_MESSAGE);
         }
     }
 

@@ -11,6 +11,7 @@ import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import siakad.model.AcademicPeriod;
 import siakad.model.CourseClass;
 import siakad.model.Enrollment;
 import siakad.model.Student;
@@ -19,17 +20,23 @@ import siakad.viewmodel.EnrollmentViewModel;
 
 public class EnrollmentPanel extends javax.swing.JPanel {
     private final EnrollmentViewModel viewModel = new EnrollmentViewModel();
+    private final javax.swing.JComboBox<Object> periodFilterCombo = new javax.swing.JComboBox<>();
+    private boolean initializingPeriodFilter;
     private int activeTasks;
     private DefaultTableModel tableModel;
 
     public EnrollmentPanel() {
         initComponents();
+        formPanel.add(new javax.swing.JLabel("Academic period filter"));
+        formPanel.add(periodFilterCombo);
+        periodFilterCombo.addActionListener(event -> applyPeriodFilter());
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting() && table.getSelectedRow() >= 0) populateForm();
         });
         configureRenderers();
+        siakad.util.IndonesianUi.localize(this);
         refresh();
     }
 
@@ -160,6 +167,14 @@ public class EnrollmentPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_refreshButtonActionPerformed
 
     private void configureRenderers() {
+        periodFilterCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
+                super.getListCellRendererComponent(list, value, index, selected, focus);
+                if (value instanceof AcademicPeriod period) setText(period.getAcademicYear() + " - " + period.getSemester());
+                else if (value != null) setText(siakad.util.IndonesianUi.translate(value.toString()));
+                return this;
+            }
+        });
         studentCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, focus);
@@ -170,20 +185,38 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         courseClassCombo.setRenderer(new DefaultListCellRenderer() {
             @Override public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, focus);
-                if (value instanceof CourseClass courseClass) setText("Course class " + courseClass.getId());
+                if (value instanceof CourseClass courseClass) setText(siakad.util.IndonesianUi.translate("Course class " + courseClass.getId()));
                 return this;
             }
         });
     }
 
     private void refresh() {
-        runAsync(() -> new RefreshData(viewModel.findStudents(), viewModel.findCourseClasses(), viewModel.findAll()), this::showRefreshData);
+        runAsync(() -> new RefreshData(viewModel.findStudents(), viewModel.findCourseClasses(),
+                viewModel.findAcademicPeriods(), viewModel.findAll()), this::showRefreshData);
     }
 
     private void showRefreshData(RefreshData data) {
         studentCombo.setModel(new DefaultComboBoxModel<>(data.students().toArray(Student[]::new)));
         courseClassCombo.setModel(new DefaultComboBoxModel<>(data.courseClasses().toArray(CourseClass[]::new)));
+        initializingPeriodFilter = true;
+        DefaultComboBoxModel<Object> periods = new DefaultComboBoxModel<>();
+        periods.addElement("All periods");
+        data.periods().forEach(periods::addElement);
+        periodFilterCombo.setModel(periods);
+        periodFilterCombo.setSelectedIndex(0);
+        initializingPeriodFilter = false;
         showRows(data.enrollments());
+    }
+
+    private void applyPeriodFilter() {
+        if (initializingPeriodFilter) return;
+        Object selection = periodFilterCombo.getSelectedItem();
+        if (selection instanceof AcademicPeriod period) {
+            runAsync(() -> viewModel.findByAcademicPeriodId(period.getId()), this::showRows);
+        } else {
+            runAsync(viewModel::findAll, this::showRows);
+        }
     }
 
     private void save(boolean update) {
@@ -214,7 +247,7 @@ public class EnrollmentPanel extends javax.swing.JPanel {
             showError(exception);
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Remove registration ID " + id + "?", "Confirm removal",
+        if (JOptionPane.showConfirmDialog(this, "Hapus registrasi dengan ID " + id + "?", "Konfirmasi Penghapusan",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         runAsync(() -> viewModel.delete(id), changed -> {
             mutationResult(changed, "Registration removed.");
@@ -252,6 +285,7 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         gradeField.setEnabled(!busy);
         studentCombo.setEnabled(!busy);
         courseClassCombo.setEnabled(!busy);
+        periodFilterCombo.setEnabled(!busy);
         addButton.setEnabled(!busy);
         updateButton.setEnabled(!busy);
         deleteButton.setEnabled(!busy);
@@ -303,17 +337,18 @@ public class EnrollmentPanel extends javax.swing.JPanel {
     }
 
     private void mutationResult(boolean changed, String success) {
-        JOptionPane.showMessageDialog(this, changed ? success : "No row changed (record not found or unchanged).",
+        JOptionPane.showMessageDialog(this, siakad.util.IndonesianUi.translate(changed ? success : "No row changed (record not found or unchanged)."),
                 "SIAKAD", changed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
     }
 
     private void showError(Throwable exception) {
-        String message = exception.getMessage();
+        String message = siakad.util.IndonesianUi.errorMessage(exception, "Operasi tidak dapat diselesaikan.");
         JOptionPane.showMessageDialog(this, message == null ? exception.toString() : message,
-                "Operation failed", JOptionPane.ERROR_MESSAGE);
+                "Operasi Gagal", JOptionPane.ERROR_MESSAGE);
     }
 
-    private record RefreshData(List<Student> students, List<CourseClass> courseClasses, List<Enrollment> enrollments) { }
+    private record RefreshData(List<Student> students, List<CourseClass> courseClasses,
+            List<AcademicPeriod> periods, List<Enrollment> enrollments) { }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel actionPanel;

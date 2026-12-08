@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import javax.swing.JCheckBox;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -15,13 +16,25 @@ import siakad.viewmodel.AcademicMasterViewModel;
 
 public class AcademicPeriodPanel extends javax.swing.JPanel {
     private final AcademicMasterViewModel viewModel = new AcademicMasterViewModel();
+    private final JCheckBox activePeriodCheckBox = new JCheckBox();
     private int activeTasks;
     private DefaultTableModel tableModel;
 
     public AcademicPeriodPanel() {
         initComponents();
+        formPanel.add(new javax.swing.JLabel("Active period"));
+        formPanel.add(activePeriodCheckBox);
+        tableModel = (DefaultTableModel) table.getModel();
+        table.setModel(new DefaultTableModel(new Object[][] {},
+                new String[] {"ID", "Academic year", "Semester", "Active"}) {
+            @Override
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return false;
+            }
+        });
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        siakad.util.IndonesianUi.localize(this);
         table.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting() && table.getSelectedRow() >= 0) populateForm();
         });
@@ -181,7 +194,8 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
         final AcademicPeriod value;
         try {
             int id = parseInt(idField, "ID");
-            value = new AcademicPeriod(id, academicYearField.getText().trim(), semesterField.getText().trim());
+            value = new AcademicPeriod(id, academicYearField.getText().trim(), semesterField.getText().trim(),
+                    activePeriodCheckBox.isSelected());
         } catch (IllegalArgumentException exception) {
             showError(exception);
             return;
@@ -200,7 +214,7 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
             showError(exception);
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Delete record ID " + id + "?", "Confirm delete",
+        if (JOptionPane.showConfirmDialog(this, "Hapus data dengan ID " + id + "?", "Konfirmasi Penghapusan",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         runAsync(() -> viewModel.deleteAcademicPeriod(id), changed -> {
             mutationResult(changed, "Record deleted.");
@@ -246,6 +260,7 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
         idField.setEnabled(!busy);
         academicYearField.setEnabled(!busy);
         semesterField.setEnabled(!busy);
+        activePeriodCheckBox.setEnabled(!busy);
         searchField.setEnabled(!busy);
         searchButton.setEnabled(!busy);
         addButton.setEnabled(!busy);
@@ -257,7 +272,7 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
 
     private void showRows(List<AcademicPeriod> rows) {
         tableModel.setRowCount(0);
-        for (AcademicPeriod value : rows) tableModel.addRow(new Object[]{value.getId(), value.getAcademicYear(), value.getSemester()});
+        for (AcademicPeriod value : rows) tableModel.addRow(new Object[]{value.getId(), value.getAcademicYear(), value.getSemester(), value.isActive()});
     }
 
     private void populateForm() {
@@ -265,6 +280,7 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
         idField.setText(display(tableModel.getValueAt(row, 0)));
         academicYearField.setText(display(tableModel.getValueAt(row, 1)));
         semesterField.setText(display(tableModel.getValueAt(row, 2)));
+        activePeriodCheckBox.setSelected(Boolean.TRUE.equals(tableModel.getValueAt(row, 3)));
     }
 
     private static String display(Object value) {
@@ -278,14 +294,14 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
     }
 
     private void mutationResult(boolean changed, String success) {
-        JOptionPane.showMessageDialog(this, changed ? success : "No row changed (record not found or unchanged).",
+        JOptionPane.showMessageDialog(this, siakad.util.IndonesianUi.translate(changed ? success : "No row changed (record not found or unchanged)."),
                 "SIAKAD", changed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
     }
 
     private void showError(Throwable exception) {
-        String message = exception.getMessage();
+        String message = siakad.util.IndonesianUi.errorMessage(exception, "Operasi tidak dapat diselesaikan.");
         JOptionPane.showMessageDialog(this, message == null ? exception.toString() : message,
-                "Operation failed", JOptionPane.ERROR_MESSAGE);
+                "Operasi Gagal", JOptionPane.ERROR_MESSAGE);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

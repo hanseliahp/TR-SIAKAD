@@ -76,10 +76,12 @@ public class AcademicMasterViewModel {
     public List<Faculty> searchFaculties(String keyword) throws SQLException { return facultyDAO.search(keyword); }
     public Optional<Faculty> findFacultyById(int id) throws SQLException { return facultyDAO.findById(id); }
     public boolean insertFaculty(Faculty value) throws SQLException {
+        requireText(value == null ? null : value.getFacultyCode(), "Faculty code", 10);
         requireText(value == null ? null : value.getName(), "Faculty name", 255);
         return facultyDAO.insert(value);
     }
     public boolean updateFaculty(Faculty value) throws SQLException {
+        requireText(value == null ? null : value.getFacultyCode(), "Faculty code", 10);
         requireText(value == null ? null : value.getName(), "Faculty name", 255);
         return facultyDAO.update(value);
     }
@@ -89,11 +91,25 @@ public class AcademicMasterViewModel {
     public List<StudyProgram> searchStudyPrograms(String keyword) throws SQLException { return studyProgramDAO.search(keyword); }
     public Optional<StudyProgram> findStudyProgramById(int id) throws SQLException { return studyProgramDAO.findById(id); }
     public boolean insertStudyProgram(StudyProgram value) throws SQLException {
+        requireText(value == null ? null : value.getProgramCode(), "Program code", 10);
         requireText(value == null ? null : value.getName(), "Study program", 100);
+        if (value.getFacultyId() == null || value.getFacultyId() <= 0) {
+            throw new IllegalArgumentException("Select a faculty for the study program.");
+        }
+        if (facultyDAO.findById(value.getFacultyId()).isEmpty()) {
+            throw new IllegalArgumentException("The selected faculty does not exist.");
+        }
         return studyProgramDAO.insert(value);
     }
     public boolean updateStudyProgram(StudyProgram value) throws SQLException {
+        requireText(value == null ? null : value.getProgramCode(), "Program code", 10);
         requireText(value == null ? null : value.getName(), "Study program", 100);
+        if (value.getFacultyId() == null || value.getFacultyId() <= 0) {
+            throw new IllegalArgumentException("Select a faculty for the study program.");
+        }
+        if (facultyDAO.findById(value.getFacultyId()).isEmpty()) {
+            throw new IllegalArgumentException("The selected faculty does not exist.");
+        }
         return studyProgramDAO.update(value);
     }
     public boolean deleteStudyProgram(int id) throws SQLException { return studyProgramDAO.delete(id); }
@@ -124,6 +140,10 @@ public class AcademicMasterViewModel {
         validateAcademicPeriod(value);
         return academicPeriodDAO.update(value);
     }
+    public boolean activateAcademicPeriod(int id) throws SQLException {
+        if (id <= 0) throw new IllegalArgumentException("Select a valid academic period.");
+        return academicPeriodDAO.setActive(id);
+    }
     public boolean deleteAcademicPeriod(int id) throws SQLException { return academicPeriodDAO.delete(id); }
 
     public List<TimeSlot> findTimeSlots() throws SQLException { return timeSlotDAO.findAll(); }
@@ -148,9 +168,15 @@ public class AcademicMasterViewModel {
         return counts;
     }
 
-    private static void validateCourse(Course value) {
+    private void validateCourse(Course value) throws SQLException {
         requireText(value == null ? null : value.getCode(), "Course code", 10);
         requireText(value.getName(), "Course name", 100);
+        if (value.getStudyProgramId() == null || value.getStudyProgramId() <= 0) {
+            throw new IllegalArgumentException("Select a study program for the course.");
+        }
+        if (studyProgramDAO.findById(value.getStudyProgramId()).isEmpty()) {
+            throw new IllegalArgumentException("The selected study program does not exist.");
+        }
     }
 
     private static void validateClassroom(Classroom value) {

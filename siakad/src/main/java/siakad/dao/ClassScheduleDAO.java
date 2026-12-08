@@ -11,8 +11,8 @@ import siakad.db.DatabaseConnection;
 import siakad.model.ClassSchedule;
 
 public class ClassScheduleDAO {
-    private static final String CLASS_ID = "Kelas_Mata_Kuliah_id_kelas_mata_kuliah";
-    private static final String TIME_ID = "Waktu_id_waktu";
+    private static final String CLASS_ID = "id_kelas_mata_kuliah";
+    private static final String TIME_ID = "id_waktu";
 
     public boolean insert(ClassSchedule schedule) throws SQLException {
         String sql = "INSERT INTO Jadwal_Kelas (" + CLASS_ID + ", " + TIME_ID + ") VALUES (?, ?)";
@@ -64,8 +64,8 @@ public class ClassScheduleDAO {
         String sql = "SELECT 1 FROM Kelas_Mata_Kuliah candidate "
                 + "JOIN Waktu requested_time ON requested_time.id_waktu = ? "
                 + "JOIN Kelas_Mata_Kuliah existing_class ON existing_class.id_periode_akademik = candidate.id_periode_akademik "
-                + "JOIN Jadwal_Kelas existing_schedule ON existing_schedule.Kelas_Mata_Kuliah_id_kelas_mata_kuliah = existing_class.id_kelas_mata_kuliah "
-                + "JOIN Waktu existing_time ON existing_time.id_waktu = existing_schedule.Waktu_id_waktu "
+                + "JOIN Jadwal_Kelas existing_schedule ON existing_schedule." + CLASS_ID + " = existing_class.id_kelas_mata_kuliah "
+                + "JOIN Waktu existing_time ON existing_time.id_waktu = existing_schedule." + TIME_ID + " "
                 + "WHERE candidate.id_kelas_mata_kuliah = ? "
                 + "AND candidate.id_periode_akademik IS NOT NULL "
                 + "AND existing_time.hari = requested_time.hari "

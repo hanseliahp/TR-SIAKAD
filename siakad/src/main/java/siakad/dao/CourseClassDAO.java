@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,10 +18,10 @@ public class CourseClassDAO {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, courseClass.getId());
-            setNullableInt(statement, 2, courseClass.getCourseId());
-            setNullableInt(statement, 3, courseClass.getLecturerId());
-            setNullableInt(statement, 4, courseClass.getClassroomId());
-            setNullableInt(statement, 5, courseClass.getAcademicPeriodId());
+            setRequiredInt(statement, 2, courseClass.getCourseId());
+            setRequiredInt(statement, 3, courseClass.getLecturerId());
+            setRequiredInt(statement, 4, courseClass.getClassroomId());
+            setRequiredInt(statement, 5, courseClass.getAcademicPeriodId());
             return statement.executeUpdate() == 1;
         }
     }
@@ -76,10 +75,10 @@ public class CourseClassDAO {
         String sql = "UPDATE Kelas_Mata_Kuliah SET id_mata_kuliah = ?, id_dosen = ?, id_ruang_kelas = ?, id_periode_akademik = ? WHERE id_kelas_mata_kuliah = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            setNullableInt(statement, 1, courseClass.getCourseId());
-            setNullableInt(statement, 2, courseClass.getLecturerId());
-            setNullableInt(statement, 3, courseClass.getClassroomId());
-            setNullableInt(statement, 4, courseClass.getAcademicPeriodId());
+            setRequiredInt(statement, 1, courseClass.getCourseId());
+            setRequiredInt(statement, 2, courseClass.getLecturerId());
+            setRequiredInt(statement, 3, courseClass.getClassroomId());
+            setRequiredInt(statement, 4, courseClass.getAcademicPeriodId());
             statement.setInt(5, courseClass.getId());
             return statement.executeUpdate() == 1;
         }
@@ -93,9 +92,11 @@ public class CourseClassDAO {
         }
     }
 
-    private static void setNullableInt(PreparedStatement statement, int index, Integer value) throws SQLException {
-        if (value == null) statement.setNull(index, Types.INTEGER);
-        else statement.setInt(index, value);
+    private static void setRequiredInt(PreparedStatement statement, int index, Integer value) throws SQLException {
+        if (value == null || value <= 0) {
+            throw new IllegalArgumentException("All course-class relationships are required.");
+        }
+        statement.setInt(index, value);
     }
 
     private static Integer nullableInt(ResultSet result, String column) throws SQLException {

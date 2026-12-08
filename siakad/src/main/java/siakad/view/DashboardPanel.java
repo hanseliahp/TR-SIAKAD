@@ -14,6 +14,7 @@ public class DashboardPanel extends javax.swing.JPanel {
 
     public DashboardPanel() {
         initComponents();
+        siakad.util.IndonesianUi.localize(this);
         refreshData();
     }
 
@@ -94,7 +95,7 @@ public class DashboardPanel extends javax.swing.JPanel {
     private void showData(DashboardData data) {
         countsPanel.removeAll();
         data.counts().forEach((label, count) -> {
-            countsPanel.add(new JLabel(label));
+            countsPanel.add(new JLabel(siakad.util.IndonesianUi.translate(label)));
             countsPanel.add(new JLabel(String.valueOf(count)));
         });
         StringBuilder periods = new StringBuilder();
@@ -109,9 +110,9 @@ public class DashboardPanel extends javax.swing.JPanel {
     }
 
     private void showError(Throwable exception) {
-        String message = exception.getMessage();
+        String message = siakad.util.IndonesianUi.errorMessage(exception, "Gagal memuat dasbor.");
         JOptionPane.showMessageDialog(this, message == null ? exception.toString() : message,
-                "Dashboard load failed", JOptionPane.ERROR_MESSAGE);
+                "Gagal Memuat Dasbor", JOptionPane.ERROR_MESSAGE);
     }
 
     private record DashboardData(Map<String, Integer> counts, List<AcademicPeriod> periods) { }

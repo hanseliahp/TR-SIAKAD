@@ -89,10 +89,18 @@ public class SchedulingViewModel {
         return classScheduleDAO.delete(courseClassId, timeSlotId);
     }
 
-    private static void validateCourseClass(CourseClass value) {
+    private void validateCourseClass(CourseClass value) throws SQLException {
         if (value == null || value.getCourseId() == null || value.getLecturerId() == null
-                || value.getClassroomId() == null || value.getAcademicPeriodId() == null) {
+                || value.getClassroomId() == null || value.getAcademicPeriodId() == null
+                || value.getCourseId() <= 0 || value.getLecturerId() <= 0
+                || value.getClassroomId() <= 0 || value.getAcademicPeriodId() <= 0) {
             throw new IllegalArgumentException("Course, lecturer, classroom, and academic period are required.");
+        }
+        if (courseDAO.findById(value.getCourseId()).isEmpty()
+                || lecturerDAO.findById(value.getLecturerId()).isEmpty()
+                || classroomDAO.findById(value.getClassroomId()).isEmpty()
+                || academicPeriodDAO.findById(value.getAcademicPeriodId()).isEmpty()) {
+            throw new IllegalArgumentException("Select existing course, lecturer, classroom, and academic period records.");
         }
     }
 

@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,9 +16,9 @@ public class StudyProgramDAO {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, program.getId());
-            statement.setInt(2, program.getProgramCode());
+            statement.setString(2, program.getProgramCode());
             statement.setString(3, program.getName());
-            setNullableInt(statement, 4, program.getFacultyId());
+            setRequiredInt(statement, 4, program.getFacultyId());
             statement.setInt(5, program.getCostPerCredit());
             return statement.executeUpdate() == 1;
         }
@@ -49,7 +48,7 @@ public class StudyProgramDAO {
 
     public List<StudyProgram> search(String keyword) throws SQLException {
         String sql = "SELECT id_program_studi, kode_program_studi, program_studi, id_fakultas, biaya_sks FROM Program_Studi "
-                + "WHERE CAST(kode_program_studi AS CHAR) LIKE ? OR program_studi LIKE ? ORDER BY id_program_studi";
+                + "WHERE kode_program_studi LIKE ? OR program_studi LIKE ? ORDER BY id_program_studi";
         List<StudyProgram> programs = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -67,9 +66,9 @@ public class StudyProgramDAO {
         String sql = "UPDATE Program_Studi SET kode_program_studi = ?, program_studi = ?, id_fakultas = ?, biaya_sks = ? WHERE id_program_studi = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, program.getProgramCode());
+            statement.setString(1, program.getProgramCode());
             statement.setString(2, program.getName());
-            setNullableInt(statement, 3, program.getFacultyId());
+            setRequiredInt(statement, 3, program.getFacultyId());
             statement.setInt(4, program.getCostPerCredit());
             statement.setInt(5, program.getId());
             return statement.executeUpdate() == 1;
@@ -84,15 +83,20 @@ public class StudyProgramDAO {
         }
     }
 
-    private static void setNullableInt(PreparedStatement statement, int index, Integer value) throws SQLException {
-        if (value == null) statement.setNull(index, Types.INTEGER);
-        else statement.setInt(index, value);
+    private static void setRequiredInt(PreparedStatement statement, int index, Integer value) throws SQLException {
+        if (value == null || value <= 0) {
+            throw new IllegalArgumentException("A valid faculty is required.");
+        }
+        statement.setInt(index, value);
+    }
+
+    private static Integer nullableInt(ResultSet result, String column) throws SQLException {
+        int value = result.getInt(column);
+        return result.wasNull() ? null : value;
     }
 
     private StudyProgram map(ResultSet result) throws SQLException {
-        int facultyId = result.getInt("id_fakultas");
-        Integer nullableFacultyId = result.wasNull() ? null : facultyId;
-        return new StudyProgram(result.getInt("id_program_studi"), result.getInt("kode_program_studi"),
-                result.getString("program_studi"), nullableFacultyId, result.getInt("biaya_sks"));
+        return new StudyProgram(result.getInt("id_program_studi"), result.getString("kode_program_studi"),
+                result.getString("program_studi"), nullableInt(result, "id_fakultas"), result.getInt("biaya_sks"));
     }
 }

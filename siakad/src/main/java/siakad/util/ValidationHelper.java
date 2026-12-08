@@ -22,7 +22,10 @@ public final class ValidationHelper {
     }
 
     public static boolean isValidGrade(String grade) {
-        return grade == null || grade.length() <= 2;
+        return grade == null || switch (grade) {
+            case "A", "AB", "B", "BC", "C", "D", "E" -> true;
+            default -> false;
+        };
     }
 
     public static boolean isValidInteger(String value) {

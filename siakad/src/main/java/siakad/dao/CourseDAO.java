@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +16,7 @@ public class CourseDAO {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, course.getId());
-            setNullableInt(statement, 2, course.getStudyProgramId());
+            setRequiredInt(statement, 2, course.getStudyProgramId());
             statement.setString(3, course.getCode());
             statement.setString(4, course.getName());
             statement.setInt(5, course.getCredits());
@@ -90,7 +89,7 @@ public class CourseDAO {
         String sql = "UPDATE Mata_Kuliah SET id_program_studi = ?, kode_mata_kuliah = ?, nama_mata_kuliah = ?, jumlah_sks = ? WHERE id_mata_kuliah = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            setNullableInt(statement, 1, course.getStudyProgramId());
+            setRequiredInt(statement, 1, course.getStudyProgramId());
             statement.setString(2, course.getCode());
             statement.setString(3, course.getName());
             statement.setInt(4, course.getCredits());
@@ -107,9 +106,11 @@ public class CourseDAO {
         }
     }
 
-    private static void setNullableInt(PreparedStatement statement, int index, Integer value) throws SQLException {
-        if (value == null) statement.setNull(index, Types.INTEGER);
-        else statement.setInt(index, value);
+    private static void setRequiredInt(PreparedStatement statement, int index, Integer value) throws SQLException {
+        if (value == null || value <= 0) {
+            throw new IllegalArgumentException("A valid study program is required.");
+        }
+        statement.setInt(index, value);
     }
 
     private Course map(ResultSet result) throws SQLException {

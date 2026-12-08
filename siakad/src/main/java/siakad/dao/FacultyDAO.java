@@ -16,7 +16,7 @@ public class FacultyDAO {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, faculty.getId());
-            statement.setInt(2, faculty.getFacultyCode());
+            statement.setString(2, faculty.getFacultyCode());
             statement.setString(3, faculty.getName());
             return statement.executeUpdate() == 1;
         }
@@ -46,7 +46,7 @@ public class FacultyDAO {
 
     public List<Faculty> search(String keyword) throws SQLException {
         String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas "
-                + "WHERE CAST(kode_fakultas AS CHAR) LIKE ? OR nama_fakultas LIKE ? ORDER BY id_fakultas";
+                + "WHERE kode_fakultas LIKE ? OR nama_fakultas LIKE ? ORDER BY id_fakultas";
         List<Faculty> faculties = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -64,7 +64,7 @@ public class FacultyDAO {
         String sql = "UPDATE Fakultas SET kode_fakultas = ?, nama_fakultas = ? WHERE id_fakultas = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, faculty.getFacultyCode());
+            statement.setString(1, faculty.getFacultyCode());
             statement.setString(2, faculty.getName());
             statement.setInt(3, faculty.getId());
             return statement.executeUpdate() == 1;
@@ -80,6 +80,7 @@ public class FacultyDAO {
     }
 
     private Faculty map(ResultSet result) throws SQLException {
-        return new Faculty(result.getInt("id_fakultas"), result.getInt("kode_fakultas"), result.getString("nama_fakultas"));
+        return new Faculty(result.getInt("id_fakultas"), result.getString("kode_fakultas"),
+                result.getString("nama_fakultas"));
     }
 }

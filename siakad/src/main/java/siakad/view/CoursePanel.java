@@ -20,6 +20,8 @@ public class CoursePanel extends javax.swing.JPanel {
 
     public CoursePanel() {
         initComponents();
+        programIdLabel.setText("Study program ID");
+        siakad.util.IndonesianUi.localize(this);
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(event -> {
@@ -194,7 +196,7 @@ public class CoursePanel extends javax.swing.JPanel {
     private void save(boolean update) {
         final Course course;
         try {
-            course = new Course(parseInt(idField, "ID"), parseOptionalInt(programIdField, "Study program ID"),
+            course = new Course(parseInt(idField, "ID"), parseInt(programIdField, "Study program ID"),
                     codeField.getText().trim(), nameField.getText().trim(), parseInt(creditsField, "SKS"));
         } catch (IllegalArgumentException exception) {
             showError(exception);
@@ -214,7 +216,7 @@ public class CoursePanel extends javax.swing.JPanel {
             showError(exception);
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Delete course ID " + id + "?", "Confirm delete",
+        if (JOptionPane.showConfirmDialog(this, "Hapus mata kuliah dengan ID " + id + "?", "Konfirmasi Penghapusan",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
         runAsync(() -> viewModel.deleteCourse(id), changed -> {
             mutationResult(changed, "Course deleted.");
@@ -302,14 +304,14 @@ public class CoursePanel extends javax.swing.JPanel {
     }
 
     private void mutationResult(boolean changed, String success) {
-        JOptionPane.showMessageDialog(this, changed ? success : "No row changed (record not found or unchanged).",
+        JOptionPane.showMessageDialog(this, siakad.util.IndonesianUi.translate(changed ? success : "No row changed (record not found or unchanged)."),
                 "SIAKAD", changed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
     }
 
     private void showError(Throwable exception) {
-        String message = exception.getMessage();
+        String message = siakad.util.IndonesianUi.errorMessage(exception, "Operasi tidak dapat diselesaikan.");
         JOptionPane.showMessageDialog(this, message == null ? exception.toString() : message,
-                "Operation failed", JOptionPane.ERROR_MESSAGE);
+                "Operasi Gagal", JOptionPane.ERROR_MESSAGE);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

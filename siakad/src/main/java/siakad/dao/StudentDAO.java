@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +18,7 @@ public class StudentDAO {
             statement.setInt(1, student.getId());
             statement.setString(2, student.getNim());
             statement.setString(3, student.getName());
-            setNullableInt(statement, 4, student.getStudyProgramId());
+            setRequiredInt(statement, 4, student.getStudyProgramId());
             return statement.executeUpdate() == 1;
         }
     }
@@ -91,7 +90,7 @@ public class StudentDAO {
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, student.getNim());
             statement.setString(2, student.getName());
-            setNullableInt(statement, 3, student.getStudyProgramId());
+            setRequiredInt(statement, 3, student.getStudyProgramId());
             statement.setInt(4, student.getId());
             return statement.executeUpdate() == 1;
         }
@@ -105,9 +104,11 @@ public class StudentDAO {
         }
     }
 
-    private static void setNullableInt(PreparedStatement statement, int index, Integer value) throws SQLException {
-        if (value == null) statement.setNull(index, Types.INTEGER);
-        else statement.setInt(index, value);
+    private static void setRequiredInt(PreparedStatement statement, int index, Integer value) throws SQLException {
+        if (value == null || value <= 0) {
+            throw new IllegalArgumentException("A valid study program is required.");
+        }
+        statement.setInt(index, value);
     }
 
     private Student map(ResultSet result) throws SQLException {

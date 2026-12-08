@@ -7,15 +7,18 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import siakad.model.User;
 
 public class AcademicMainFrame extends javax.swing.JFrame {
     private static final Logger LOGGER = Logger.getLogger(AcademicMainFrame.class.getName());
     private final Map<String, JFrame> openModules = new HashMap<>();
+    private final User authenticatedUser;
 
     static {
         // Nimbus is bundled with the JDK and draws rounded buttons/fields; it must be set before any component is created.
@@ -31,8 +34,29 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         }
     }
 
-    public AcademicMainFrame() {
+    public AcademicMainFrame(User authenticatedUser, Runnable onLogout) {
+        if (authenticatedUser == null || !"ADMIN".equalsIgnoreCase(authenticatedUser.getRole())) {
+            throw new IllegalArgumentException("An authenticated Admin account is required.");
+        }
+        if (onLogout == null) throw new IllegalArgumentException("Logout action is required.");
+        this.authenticatedUser = authenticatedUser;
         initComponents();
+        JButton logoutButton = new JButton("Logout (" + authenticatedUser.getUsername() + ")");
+        logoutButton.addActionListener(event -> {
+            for (JFrame module : openModules.values().toArray(JFrame[]::new)) module.dispose();
+            openModules.clear();
+            dispose();
+            onLogout.run();
+        });
+        footerPanel.add(logoutButton);
+        JButton tasksButton = new JButton("Tasks");
+        tasksButton.addActionListener(event -> openModule("tasks", "Tasks", TaskPanel::new));
+        menuPanel.add(tasksButton);
+        JButton taskGradesButton = new JButton("Task Grading");
+        taskGradesButton.addActionListener(event -> openModule("taskGrades", "Task Submission and Grading", TaskGradePanel::new));
+        menuPanel.add(taskGradesButton);
+        siakad.util.IndonesianUi.localize(this);
+        pack();
         setLocationRelativeTo(null);
     }
 
@@ -216,6 +240,7 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         try {
             JComponent panel = factory.get();
             JFrame window = new JFrame("SIAKAD - " + title);
+            siakad.util.IndonesianUi.localize(window);
             window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             window.add(panel);
             window.setSize(1000, 650);
@@ -231,8 +256,8 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         } catch (RuntimeException exception) {
             LOGGER.log(Level.SEVERE, "Could not open the " + title + " window.", exception);
             JOptionPane.showMessageDialog(this,
-                    "Could not open the " + title + " window: " + exception.getMessage(),
-                    "Window failed to open", JOptionPane.ERROR_MESSAGE);
+                    siakad.util.IndonesianUi.errorMessage(exception, "Jendela modul tidak dapat dibuka."),
+                    "Jendela Gagal Dibuka", JOptionPane.ERROR_MESSAGE);
         }
     }
 
