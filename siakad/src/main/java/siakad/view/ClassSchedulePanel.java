@@ -1,26 +1,17 @@
 package siakad.view;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListCellRenderer;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.SwingWorker;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import siakad.model.AcademicPeriod;
 import siakad.model.ClassSchedule;
@@ -32,104 +23,274 @@ import siakad.model.TimeSlot;
 import siakad.util.ValidationHelper;
 import siakad.viewmodel.SchedulingViewModel;
 
-public class ClassSchedulePanel extends JPanel {
+public class ClassSchedulePanel extends javax.swing.JPanel {
     private final SchedulingViewModel viewModel = new SchedulingViewModel();
-    private final JTextField classIdField = new JTextField();
-    private final JComboBox<Course> courseCombo = new JComboBox<>();
-    private final JComboBox<Lecturer> lecturerCombo = new JComboBox<>();
-    private final JComboBox<Classroom> classroomCombo = new JComboBox<>();
-    private final JComboBox<AcademicPeriod> periodCombo = new JComboBox<>();
-    private final JComboBox<CourseClass> scheduleClassCombo = new JComboBox<>();
-    private final JComboBox<TimeSlot> timeCombo = new JComboBox<>();
-    private final JButton addClassButton = new JButton("Add class");
-    private final JButton updateClassButton = new JButton("Update class");
-    private final JButton deleteClassButton = new JButton("Delete class");
-    private final JButton refreshClassesButton = new JButton("Refresh");
-    private final JButton addScheduleButton = new JButton("Add schedule");
-    private final JButton updateScheduleButton = new JButton("Update selected schedule");
-    private final JButton deleteScheduleButton = new JButton("Delete selected schedule");
-    private final JButton refreshSchedulesButton = new JButton("Refresh");
     private Integer selectedScheduleClassId;
     private Integer selectedScheduleTimeId;
     private int activeTasks;
-
-    private final DefaultTableModel classTableModel = new DefaultTableModel(
-            new Object[]{"Class ID", "Course ID", "Lecturer ID", "Room ID", "Period ID"}, 0) {
-        @Override public boolean isCellEditable(int row, int column) { return false; }
-    };
-    private final JTable classTable = new JTable(classTableModel);
-    private final DefaultTableModel scheduleTableModel = new DefaultTableModel(
-            new Object[]{"Course Class ID", "Time Slot ID"}, 0) {
-        @Override public boolean isCellEditable(int row, int column) { return false; }
-    };
-    private final JTable scheduleTable = new JTable(scheduleTableModel);
+    private DefaultTableModel classTableModel;
+    private DefaultTableModel scheduleTableModel;
 
     public ClassSchedulePanel() {
-        super(new BorderLayout());
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Course classes", buildClassesTab());
-        tabs.addTab("Class schedules", buildSchedulesTab());
-        add(tabs, BorderLayout.CENTER);
+        initComponents();
+        classTableModel = (DefaultTableModel) classTable.getModel();
+        scheduleTableModel = (DefaultTableModel) scheduleTable.getModel();
+        classTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        scheduleTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        classTable.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && classTable.getSelectedRow() >= 0) populateClassForm();
+        });
+        scheduleTable.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && scheduleTable.getSelectedRow() >= 0) populateScheduleForm();
+        });
         configureRenderers();
         refreshAll();
     }
 
-    private JPanel buildClassesTab() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        classTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
-        addField(form, "Course class ID (manual)", classIdField);
-        addField(form, "Course", courseCombo);
-        addField(form, "Lecturer", lecturerCombo);
-        addField(form, "Classroom", classroomCombo);
-        addField(form, "Academic period", periodCombo);
-        panel.add(form, BorderLayout.NORTH);
-        panel.add(new JScrollPane(classTable), BorderLayout.CENTER);
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        actions.add(addClassButton);
-        actions.add(updateClassButton);
-        actions.add(deleteClassButton);
-        actions.add(refreshClassesButton);
-        panel.add(actions, BorderLayout.SOUTH);
+        tabs = new javax.swing.JTabbedPane();
+        classesTab = new javax.swing.JPanel();
+        classFormPanel = new javax.swing.JPanel();
+        classIdLabel = new javax.swing.JLabel();
+        classIdField = new javax.swing.JTextField();
+        courseLabel = new javax.swing.JLabel();
+        courseCombo = new javax.swing.JComboBox<>();
+        lecturerLabel = new javax.swing.JLabel();
+        lecturerCombo = new javax.swing.JComboBox<>();
+        classroomLabel = new javax.swing.JLabel();
+        classroomCombo = new javax.swing.JComboBox<>();
+        periodLabel = new javax.swing.JLabel();
+        periodCombo = new javax.swing.JComboBox<>();
+        classScrollPane = new javax.swing.JScrollPane();
+        classTable = new javax.swing.JTable();
+        classActionPanel = new javax.swing.JPanel();
+        addClassButton = new javax.swing.JButton();
+        updateClassButton = new javax.swing.JButton();
+        deleteClassButton = new javax.swing.JButton();
+        refreshClassesButton = new javax.swing.JButton();
+        schedulesTab = new javax.swing.JPanel();
+        scheduleFormPanel = new javax.swing.JPanel();
+        scheduleClassLabel = new javax.swing.JLabel();
+        scheduleClassCombo = new javax.swing.JComboBox<>();
+        timeLabel = new javax.swing.JLabel();
+        timeCombo = new javax.swing.JComboBox<>();
+        scheduleScrollPane = new javax.swing.JScrollPane();
+        scheduleTable = new javax.swing.JTable();
+        scheduleActionPanel = new javax.swing.JPanel();
+        addScheduleButton = new javax.swing.JButton();
+        updateScheduleButton = new javax.swing.JButton();
+        deleteScheduleButton = new javax.swing.JButton();
+        refreshSchedulesButton = new javax.swing.JButton();
 
-        addClassButton.addActionListener(event -> saveCourseClass(false));
-        updateClassButton.addActionListener(event -> saveCourseClass(true));
-        deleteClassButton.addActionListener(event -> deleteCourseClass());
-        refreshClassesButton.addActionListener(event -> refreshAll());
-        classTable.getSelectionModel().addListSelectionListener(event -> {
-            if (!event.getValueIsAdjusting() && classTable.getSelectedRow() >= 0) populateClassForm();
+        setLayout(new java.awt.BorderLayout());
+
+        classesTab.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        classesTab.setLayout(new java.awt.BorderLayout(8, 8));
+
+        classFormPanel.setLayout(new java.awt.GridLayout(0, 2, 6, 6));
+
+        classIdLabel.setText("Course class ID (manual)");
+        classFormPanel.add(classIdLabel);
+
+        classFormPanel.add(classIdField);
+
+        courseLabel.setText("Course");
+        classFormPanel.add(courseLabel);
+
+        classFormPanel.add(courseCombo);
+
+        lecturerLabel.setText("Lecturer");
+        classFormPanel.add(lecturerLabel);
+
+        classFormPanel.add(lecturerCombo);
+
+        classroomLabel.setText("Classroom");
+        classFormPanel.add(classroomLabel);
+
+        classFormPanel.add(classroomCombo);
+
+        periodLabel.setText("Academic period");
+        classFormPanel.add(periodLabel);
+
+        classFormPanel.add(periodCombo);
+
+        classesTab.add(classFormPanel, java.awt.BorderLayout.NORTH);
+
+        classTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Class ID", "Course ID", "Lecturer ID", "Room ID", "Period ID"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
         });
-        return panel;
-    }
+        classScrollPane.setViewportView(classTable);
 
-    private JPanel buildSchedulesTab() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        panel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        scheduleTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
-        addField(form, "Course class", scheduleClassCombo);
-        addField(form, "Time slot", timeCombo);
-        panel.add(form, BorderLayout.NORTH);
-        panel.add(new JScrollPane(scheduleTable), BorderLayout.CENTER);
+        classesTab.add(classScrollPane, java.awt.BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        actions.add(addScheduleButton);
-        actions.add(updateScheduleButton);
-        actions.add(deleteScheduleButton);
-        actions.add(refreshSchedulesButton);
-        panel.add(actions, BorderLayout.SOUTH);
+        classActionPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
-        addScheduleButton.addActionListener(event -> saveSchedule(false));
-        updateScheduleButton.addActionListener(event -> saveSchedule(true));
-        deleteScheduleButton.addActionListener(event -> deleteSchedule());
-        refreshSchedulesButton.addActionListener(event -> refreshAll());
-        scheduleTable.getSelectionModel().addListSelectionListener(event -> {
-            if (!event.getValueIsAdjusting() && scheduleTable.getSelectedRow() >= 0) populateScheduleForm();
+        addClassButton.setText("Add class");
+        addClassButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addClassButtonActionPerformed(evt);
+            }
         });
-        return panel;
-    }
+        classActionPanel.add(addClassButton);
+
+        updateClassButton.setText("Update class");
+        updateClassButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                updateClassButtonActionPerformed(evt);
+            }
+        });
+        classActionPanel.add(updateClassButton);
+
+        deleteClassButton.setText("Delete class");
+        deleteClassButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                deleteClassButtonActionPerformed(evt);
+            }
+        });
+        classActionPanel.add(deleteClassButton);
+
+        refreshClassesButton.setText("Refresh");
+        refreshClassesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                refreshClassesButtonActionPerformed(evt);
+            }
+        });
+        classActionPanel.add(refreshClassesButton);
+
+        classesTab.add(classActionPanel, java.awt.BorderLayout.SOUTH);
+
+        tabs.addTab("Course classes", classesTab);
+
+        schedulesTab.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        schedulesTab.setLayout(new java.awt.BorderLayout(8, 8));
+
+        scheduleFormPanel.setLayout(new java.awt.GridLayout(0, 2, 6, 6));
+
+        scheduleClassLabel.setText("Course class");
+        scheduleFormPanel.add(scheduleClassLabel);
+
+        scheduleFormPanel.add(scheduleClassCombo);
+
+        timeLabel.setText("Time slot");
+        scheduleFormPanel.add(timeLabel);
+
+        scheduleFormPanel.add(timeCombo);
+
+        schedulesTab.add(scheduleFormPanel, java.awt.BorderLayout.NORTH);
+
+        scheduleTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Course Class ID", "Time Slot ID"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        scheduleScrollPane.setViewportView(scheduleTable);
+
+        schedulesTab.add(scheduleScrollPane, java.awt.BorderLayout.CENTER);
+
+        scheduleActionPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        addScheduleButton.setText("Add schedule");
+        addScheduleButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                addScheduleButtonActionPerformed(evt);
+            }
+        });
+        scheduleActionPanel.add(addScheduleButton);
+
+        updateScheduleButton.setText("Update selected schedule");
+        updateScheduleButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                updateScheduleButtonActionPerformed(evt);
+            }
+        });
+        scheduleActionPanel.add(updateScheduleButton);
+
+        deleteScheduleButton.setText("Delete selected schedule");
+        deleteScheduleButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                deleteScheduleButtonActionPerformed(evt);
+            }
+        });
+        scheduleActionPanel.add(deleteScheduleButton);
+
+        refreshSchedulesButton.setText("Refresh");
+        refreshSchedulesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                refreshSchedulesButtonActionPerformed(evt);
+            }
+        });
+        scheduleActionPanel.add(refreshSchedulesButton);
+
+        schedulesTab.add(scheduleActionPanel, java.awt.BorderLayout.SOUTH);
+
+        tabs.addTab("Class schedules", schedulesTab);
+
+        add(tabs, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void addClassButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addClassButtonActionPerformed
+        saveCourseClass(false);
+    }//GEN-LAST:event_addClassButtonActionPerformed
+
+    private void updateClassButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateClassButtonActionPerformed
+        saveCourseClass(true);
+    }//GEN-LAST:event_updateClassButtonActionPerformed
+
+    private void deleteClassButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteClassButtonActionPerformed
+        deleteCourseClass();
+    }//GEN-LAST:event_deleteClassButtonActionPerformed
+
+    private void refreshClassesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshClassesButtonActionPerformed
+        refreshAll();
+    }//GEN-LAST:event_refreshClassesButtonActionPerformed
+
+    private void addScheduleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addScheduleButtonActionPerformed
+        saveSchedule(false);
+    }//GEN-LAST:event_addScheduleButtonActionPerformed
+
+    private void updateScheduleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateScheduleButtonActionPerformed
+        saveSchedule(true);
+    }//GEN-LAST:event_updateScheduleButtonActionPerformed
+
+    private void deleteScheduleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteScheduleButtonActionPerformed
+        deleteSchedule();
+    }//GEN-LAST:event_deleteScheduleButtonActionPerformed
+
+    private void refreshSchedulesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshSchedulesButtonActionPerformed
+        refreshAll();
+    }//GEN-LAST:event_refreshSchedulesButtonActionPerformed
 
     private void configureRenderers() {
         courseCombo.setRenderer(new DefaultListCellRenderer() {
@@ -366,11 +527,6 @@ public class ClassSchedulePanel extends JPanel {
         return Integer.parseInt(value);
     }
 
-    private static void addField(JPanel panel, String label, java.awt.Component component) {
-        panel.add(new JLabel(label));
-        panel.add(component);
-    }
-
     private void mutationResult(boolean changed, String success) {
         JOptionPane.showMessageDialog(this, changed ? success : "No row changed (record not found or unchanged).",
                 "SIAKAD", changed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
@@ -385,4 +541,40 @@ public class ClassSchedulePanel extends JPanel {
     private record RefreshData(List<Course> courses, List<Lecturer> lecturers, List<Classroom> classrooms,
             List<AcademicPeriod> periods, List<TimeSlot> times, List<CourseClass> courseClasses,
             List<ClassSchedule> schedules) { }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton addClassButton;
+    private javax.swing.JButton addScheduleButton;
+    private javax.swing.JPanel classActionPanel;
+    private javax.swing.JPanel classFormPanel;
+    private javax.swing.JTextField classIdField;
+    private javax.swing.JLabel classIdLabel;
+    private javax.swing.JScrollPane classScrollPane;
+    private javax.swing.JTable classTable;
+    private javax.swing.JPanel classesTab;
+    private javax.swing.JComboBox<Classroom> classroomCombo;
+    private javax.swing.JLabel classroomLabel;
+    private javax.swing.JComboBox<Course> courseCombo;
+    private javax.swing.JLabel courseLabel;
+    private javax.swing.JButton deleteClassButton;
+    private javax.swing.JButton deleteScheduleButton;
+    private javax.swing.JComboBox<Lecturer> lecturerCombo;
+    private javax.swing.JLabel lecturerLabel;
+    private javax.swing.JComboBox<AcademicPeriod> periodCombo;
+    private javax.swing.JLabel periodLabel;
+    private javax.swing.JButton refreshClassesButton;
+    private javax.swing.JButton refreshSchedulesButton;
+    private javax.swing.JPanel scheduleActionPanel;
+    private javax.swing.JComboBox<CourseClass> scheduleClassCombo;
+    private javax.swing.JLabel scheduleClassLabel;
+    private javax.swing.JPanel scheduleFormPanel;
+    private javax.swing.JScrollPane scheduleScrollPane;
+    private javax.swing.JTable scheduleTable;
+    private javax.swing.JPanel schedulesTab;
+    private javax.swing.JTabbedPane tabs;
+    private javax.swing.JComboBox<TimeSlot> timeCombo;
+    private javax.swing.JLabel timeLabel;
+    private javax.swing.JButton updateClassButton;
+    private javax.swing.JButton updateScheduleButton;
+    // End of variables declaration//GEN-END:variables
 }
