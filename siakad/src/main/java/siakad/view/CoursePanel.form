@@ -47,7 +47,7 @@
         </Component>
         <Component class="javax.swing.JLabel" name="programIdLabel">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Study program ID (optional)"/>
+            <Property name="text" type="java.lang.String" value="Study program ID"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JTextField" name="programIdField">

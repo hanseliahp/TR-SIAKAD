@@ -20,8 +20,6 @@ public class StudyProgramPanel extends javax.swing.JPanel {
 
     public StudyProgramPanel() {
         initComponents();
-        programCodeLabel.setText("Program code");
-        facultyIdLabel.setText("Faculty ID");
         siakad.util.IndonesianUi.localize(this);
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -72,7 +70,7 @@ public class StudyProgramPanel extends javax.swing.JPanel {
 
         formPanel.add(idField);
 
-        programCodeLabel.setText("Program code (integer)");
+        programCodeLabel.setText("Program code");
         formPanel.add(programCodeLabel);
 
         formPanel.add(programCodeField);
@@ -82,7 +80,7 @@ public class StudyProgramPanel extends javax.swing.JPanel {
 
         formPanel.add(nameField);
 
-        facultyIdLabel.setText("Faculty ID (optional)");
+        facultyIdLabel.setText("Faculty ID");
         formPanel.add(facultyIdLabel);
 
         formPanel.add(facultyIdField);

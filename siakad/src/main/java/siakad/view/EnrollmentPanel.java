@@ -20,16 +20,12 @@ import siakad.viewmodel.EnrollmentViewModel;
 
 public class EnrollmentPanel extends javax.swing.JPanel {
     private final EnrollmentViewModel viewModel = new EnrollmentViewModel();
-    private final javax.swing.JComboBox<Object> periodFilterCombo = new javax.swing.JComboBox<>();
     private boolean initializingPeriodFilter;
     private int activeTasks;
     private DefaultTableModel tableModel;
 
     public EnrollmentPanel() {
         initComponents();
-        formPanel.add(new javax.swing.JLabel("Academic period filter"));
-        formPanel.add(periodFilterCombo);
-        periodFilterCombo.addActionListener(event -> applyPeriodFilter());
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(event -> {
@@ -58,6 +54,8 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         courseClassCombo = new javax.swing.JComboBox<>();
         gradeLabel = new javax.swing.JLabel();
         gradeField = new javax.swing.JTextField();
+        periodFilterLabel = new javax.swing.JLabel();
+        periodFilterCombo = new javax.swing.JComboBox<>();
         tableScrollPane = new javax.swing.JScrollPane();
         table = new javax.swing.JTable();
         actionPanel = new javax.swing.JPanel();
@@ -90,6 +88,16 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         formPanel.add(gradeLabel);
 
         formPanel.add(gradeField);
+
+        periodFilterLabel.setText("Academic period filter");
+        formPanel.add(periodFilterLabel);
+
+        periodFilterCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                periodFilterComboActionPerformed(evt);
+            }
+        });
+        formPanel.add(periodFilterCombo);
 
         add(formPanel, java.awt.BorderLayout.NORTH);
 
@@ -149,6 +157,10 @@ public class EnrollmentPanel extends javax.swing.JPanel {
 
         add(actionPanel, java.awt.BorderLayout.SOUTH);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void periodFilterComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_periodFilterComboActionPerformed
+        applyPeriodFilter();
+    }//GEN-LAST:event_periodFilterComboActionPerformed
 
     private void addButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addButtonActionPerformed
         save(false);
@@ -361,6 +373,8 @@ public class EnrollmentPanel extends javax.swing.JPanel {
     private javax.swing.JLabel gradeLabel;
     private javax.swing.JTextField idField;
     private javax.swing.JLabel idLabel;
+    private javax.swing.JComboBox<Object> periodFilterCombo;
+    private javax.swing.JLabel periodFilterLabel;
     private javax.swing.JButton refreshButton;
     private javax.swing.JComboBox<Student> studentCombo;
     private javax.swing.JLabel studentLabel;

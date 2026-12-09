@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -19,14 +18,17 @@ public class AcademicMainFrame extends javax.swing.JFrame {
     private static final Logger LOGGER = Logger.getLogger(AcademicMainFrame.class.getName());
     private final Map<String, JFrame> openModules = new HashMap<>();
     private final User authenticatedUser;
+    private final Runnable onLogout;
 
     static {
         // Nimbus is bundled with the JDK and draws rounded buttons/fields; it must be set before any component is created.
         try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    break;
+            if (!"Nimbus".equals(UIManager.getLookAndFeel().getName())) {
+                for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                    if ("Nimbus".equals(info.getName())) {
+                        UIManager.setLookAndFeel(info.getClassName());
+                        break;
+                    }
                 }
             }
         } catch (ReflectiveOperationException | UnsupportedLookAndFeelException exception) {
@@ -40,21 +42,9 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         }
         if (onLogout == null) throw new IllegalArgumentException("Logout action is required.");
         this.authenticatedUser = authenticatedUser;
+        this.onLogout = onLogout;
         initComponents();
-        JButton logoutButton = new JButton("Logout (" + authenticatedUser.getUsername() + ")");
-        logoutButton.addActionListener(event -> {
-            for (JFrame module : openModules.values().toArray(JFrame[]::new)) module.dispose();
-            openModules.clear();
-            dispose();
-            onLogout.run();
-        });
-        footerPanel.add(logoutButton);
-        JButton tasksButton = new JButton("Tasks");
-        tasksButton.addActionListener(event -> openModule("tasks", "Tasks", TaskPanel::new));
-        menuPanel.add(tasksButton);
-        JButton taskGradesButton = new JButton("Task Grading");
-        taskGradesButton.addActionListener(event -> openModule("taskGrades", "Task Submission and Grading", TaskGradePanel::new));
-        menuPanel.add(taskGradesButton);
+        logoutButton.setText("Logout (" + authenticatedUser.getUsername() + ")");
         siakad.util.IndonesianUi.localize(this);
         pack();
         setLocationRelativeTo(null);
@@ -79,11 +69,12 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         coursesButton = new javax.swing.JButton();
         classScheduleButton = new javax.swing.JButton();
         enrollmentButton = new javax.swing.JButton();
-        fillerLeft = new javax.swing.JPanel();
         masterDataButton = new javax.swing.JButton();
-        fillerRight = new javax.swing.JPanel();
+        tasksButton = new javax.swing.JButton();
+        taskGradesButton = new javax.swing.JButton();
         footerPanel = new javax.swing.JPanel();
         exitButton = new javax.swing.JButton();
+        logoutButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("SIAKAD - Sistem Informasi Akademik");
@@ -162,10 +153,6 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(enrollmentButton);
 
-        fillerLeft.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
-
-        menuPanel.add(fillerLeft);
-
         masterDataButton.setText("Master Data");
         masterDataButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
         masterDataButton.addActionListener(new java.awt.event.ActionListener() {
@@ -175,22 +162,44 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(masterDataButton);
 
-        fillerRight.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
+        tasksButton.setText("Tasks");
+        tasksButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        tasksButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tasksButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(tasksButton);
 
-        menuPanel.add(fillerRight);
+        taskGradesButton.setText("Task Grading");
+        taskGradesButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        taskGradesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                taskGradesButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(taskGradesButton);
 
         getContentPane().add(menuPanel, java.awt.BorderLayout.CENTER);
 
         footerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 15, 20));
         footerPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
 
-        exitButton.setText("Keluar");
+        exitButton.setText("Tutup Aplikasi");
         exitButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 exitButtonActionPerformed(evt);
             }
         });
         footerPanel.add(exitButton);
+
+        logoutButton.setText("Logout");
+        logoutButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                logoutButtonActionPerformed(evt);
+            }
+        });
+        footerPanel.add(logoutButton);
 
         getContentPane().add(footerPanel, java.awt.BorderLayout.SOUTH);
 
@@ -225,9 +234,24 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         openModule("masterData", "Master Data", MasterDataPanel::new);
     }//GEN-LAST:event_masterDataButtonActionPerformed
 
+    private void tasksButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tasksButtonActionPerformed
+        openModule("tasks", "Tasks", TaskPanel::new);
+    }//GEN-LAST:event_tasksButtonActionPerformed
+
+    private void taskGradesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_taskGradesButtonActionPerformed
+        openModule("taskGrades", "Task Submission and Grading", TaskGradePanel::new);
+    }//GEN-LAST:event_taskGradesButtonActionPerformed
+
     private void exitButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exitButtonActionPerformed
         System.exit(0);
     }//GEN-LAST:event_exitButtonActionPerformed
+
+    private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
+        for (JFrame module : openModules.values().toArray(JFrame[]::new)) module.dispose();
+        openModules.clear();
+        dispose();
+        onLogout.run();
+    }//GEN-LAST:event_logoutButtonActionPerformed
 
     /** Opens the module in its own window; if it is already open, brings that window to the front. */
     private void openModule(String key, String title, Supplier<? extends JComponent> factory) {
@@ -267,15 +291,16 @@ public class AcademicMainFrame extends javax.swing.JFrame {
     private javax.swing.JButton dashboardButton;
     private javax.swing.JButton enrollmentButton;
     private javax.swing.JButton exitButton;
-    private javax.swing.JPanel fillerLeft;
-    private javax.swing.JPanel fillerRight;
     private javax.swing.JPanel footerPanel;
     private javax.swing.JPanel headerPanel;
     private javax.swing.JButton lecturersButton;
+    private javax.swing.JButton logoutButton;
     private javax.swing.JButton masterDataButton;
     private javax.swing.JPanel menuPanel;
     private javax.swing.JButton studentsButton;
     private javax.swing.JLabel subtitleLabel;
+    private javax.swing.JButton taskGradesButton;
+    private javax.swing.JButton tasksButton;
     private javax.swing.JLabel titleLabel;
     // End of variables declaration//GEN-END:variables
 }

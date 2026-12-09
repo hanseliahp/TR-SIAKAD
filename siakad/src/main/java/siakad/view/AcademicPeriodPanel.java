@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
-import javax.swing.JCheckBox;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -16,22 +15,11 @@ import siakad.viewmodel.AcademicMasterViewModel;
 
 public class AcademicPeriodPanel extends javax.swing.JPanel {
     private final AcademicMasterViewModel viewModel = new AcademicMasterViewModel();
-    private final JCheckBox activePeriodCheckBox = new JCheckBox();
     private int activeTasks;
     private DefaultTableModel tableModel;
 
     public AcademicPeriodPanel() {
         initComponents();
-        formPanel.add(new javax.swing.JLabel("Active period"));
-        formPanel.add(activePeriodCheckBox);
-        tableModel = (DefaultTableModel) table.getModel();
-        table.setModel(new DefaultTableModel(new Object[][] {},
-                new String[] {"ID", "Academic year", "Semester", "Active"}) {
-            @Override
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return false;
-            }
-        });
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         siakad.util.IndonesianUi.localize(this);
@@ -57,6 +45,8 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
         academicYearField = new javax.swing.JTextField();
         semesterLabel = new javax.swing.JLabel();
         semesterField = new javax.swing.JTextField();
+        activePeriodLabel = new javax.swing.JLabel();
+        activePeriodCheckBox = new javax.swing.JCheckBox();
         tableScrollPane = new javax.swing.JScrollPane();
         table = new javax.swing.JTable();
         actionPanel = new javax.swing.JPanel();
@@ -88,6 +78,11 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
 
         formPanel.add(semesterField);
 
+        activePeriodLabel.setText("Active period");
+        formPanel.add(activePeriodLabel);
+
+        formPanel.add(activePeriodCheckBox);
+
         add(formPanel, java.awt.BorderLayout.NORTH);
 
         table.setModel(new javax.swing.table.DefaultTableModel(
@@ -95,11 +90,11 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
 
             },
             new String [] {
-                "ID", "Academic year", "Semester"
+                "ID", "Academic year", "Semester", "Active"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false
+                false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -308,6 +303,8 @@ public class AcademicPeriodPanel extends javax.swing.JPanel {
     private javax.swing.JTextField academicYearField;
     private javax.swing.JLabel academicYearLabel;
     private javax.swing.JPanel actionPanel;
+    private javax.swing.JCheckBox activePeriodCheckBox;
+    private javax.swing.JLabel activePeriodLabel;
     private javax.swing.JButton addButton;
     private javax.swing.JButton deleteButton;
     private javax.swing.JPanel formPanel;

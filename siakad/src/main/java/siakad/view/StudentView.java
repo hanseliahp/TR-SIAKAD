@@ -20,7 +20,6 @@ public class StudentView extends javax.swing.JPanel {
 
     public StudentView() {
         initComponents();
-        programIdLabel.setText("Study program ID");
         siakad.util.IndonesianUi.localize(this);
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -79,7 +78,7 @@ public class StudentView extends javax.swing.JPanel {
 
         formPanel.add(nameField);
 
-        programIdLabel.setText("Study program ID (optional)");
+        programIdLabel.setText("Study program ID");
         formPanel.add(programIdLabel);
 
         formPanel.add(programIdField);

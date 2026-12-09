@@ -20,7 +20,6 @@ public class FacultyPanel extends javax.swing.JPanel {
 
     public FacultyPanel() {
         initComponents();
-        facultyCodeLabel.setText("Faculty code");
         siakad.util.IndonesianUi.localize(this);
         tableModel = (DefaultTableModel) table.getModel();
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -67,7 +66,7 @@ public class FacultyPanel extends javax.swing.JPanel {
 
         formPanel.add(idField);
 
-        facultyCodeLabel.setText("Faculty code (integer)");
+        facultyCodeLabel.setText("Faculty code");
         formPanel.add(facultyCodeLabel);
 
         formPanel.add(facultyCodeField);

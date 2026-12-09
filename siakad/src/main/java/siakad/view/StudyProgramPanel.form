@@ -47,7 +47,7 @@
         </Component>
         <Component class="javax.swing.JLabel" name="programCodeLabel">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Program code (integer)"/>
+            <Property name="text" type="java.lang.String" value="Program code"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JTextField" name="programCodeField">
@@ -61,7 +61,7 @@
         </Component>
         <Component class="javax.swing.JLabel" name="facultyIdLabel">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Faculty ID (optional)"/>
+            <Property name="text" type="java.lang.String" value="Faculty ID"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JTextField" name="facultyIdField">
