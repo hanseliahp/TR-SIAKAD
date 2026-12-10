@@ -15,7 +15,7 @@ public class EnrollmentDAO {
     private static final String COLUMNS = "id_registrasi, id_mahasiswa, id_kelas_mata_kuliah, nilai";
 
     public boolean insert(Enrollment enrollment) throws SQLException {
-        String sql = "INSERT INTO Registrasi (" + COLUMNS + ") VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO registrasi (" + COLUMNS + ") VALUES (?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, enrollment.getId());
@@ -27,7 +27,7 @@ public class EnrollmentDAO {
     }
 
     public List<Enrollment> findAll() throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Registrasi ORDER BY id_registrasi";
+        String sql = "SELECT " + COLUMNS + " FROM registrasi ORDER BY id_registrasi";
         List<Enrollment> enrollments = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -38,7 +38,7 @@ public class EnrollmentDAO {
     }
 
     public Optional<Enrollment> findById(int id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Registrasi WHERE id_registrasi = ?";
+        String sql = "SELECT " + COLUMNS + " FROM registrasi WHERE id_registrasi = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -49,7 +49,7 @@ public class EnrollmentDAO {
     }
 
     public List<Enrollment> findByStudentId(int studentId) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Registrasi WHERE id_mahasiswa = ? ORDER BY id_registrasi";
+        String sql = "SELECT " + COLUMNS + " FROM registrasi WHERE id_mahasiswa = ? ORDER BY id_registrasi";
         List<Enrollment> enrollments = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -62,7 +62,7 @@ public class EnrollmentDAO {
     }
 
     public List<Enrollment> findByCourseClassId(int courseClassId) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Registrasi WHERE id_kelas_mata_kuliah = ? ORDER BY id_registrasi";
+        String sql = "SELECT " + COLUMNS + " FROM registrasi WHERE id_kelas_mata_kuliah = ? ORDER BY id_registrasi";
         List<Enrollment> enrollments = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -75,8 +75,8 @@ public class EnrollmentDAO {
     }
 
     public List<Enrollment> findByAcademicPeriodId(int academicPeriodId) throws SQLException {
-        String sql = "SELECT r." + COLUMNS.replace(", ", ", r.") + " FROM Registrasi r "
-                + "JOIN Kelas_Mata_Kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
+        String sql = "SELECT r." + COLUMNS.replace(", ", ", r.") + " FROM registrasi r "
+                + "JOIN kelas_mata_kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
                 + "WHERE k.id_periode_akademik = ? ORDER BY r.id_registrasi";
         List<Enrollment> enrollments = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -90,7 +90,7 @@ public class EnrollmentDAO {
     }
 
     public boolean existsForStudentAndClass(int studentId, int courseClassId, int excludedRegistrationId) throws SQLException {
-        String sql = "SELECT 1 FROM Registrasi WHERE id_mahasiswa = ? AND id_kelas_mata_kuliah = ? "
+        String sql = "SELECT 1 FROM registrasi WHERE id_mahasiswa = ? AND id_kelas_mata_kuliah = ? "
                 + "AND id_registrasi <> ? LIMIT 1";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -104,7 +104,7 @@ public class EnrollmentDAO {
     }
 
     public boolean update(Enrollment enrollment) throws SQLException {
-        String sql = "UPDATE Registrasi SET id_mahasiswa = ?, id_kelas_mata_kuliah = ?, nilai = ? WHERE id_registrasi = ?";
+        String sql = "UPDATE registrasi SET id_mahasiswa = ?, id_kelas_mata_kuliah = ?, nilai = ? WHERE id_registrasi = ?";
         try (Connection connection = DatabaseConnection.getConnection()) {
             boolean autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
@@ -149,7 +149,7 @@ public class EnrollmentDAO {
     }
 
     private static Integer[] findStudentAndClassForUpdate(Connection connection, int registrationId) throws SQLException {
-        String sql = "SELECT id_mahasiswa, id_kelas_mata_kuliah FROM Registrasi WHERE id_registrasi = ? FOR UPDATE";
+        String sql = "SELECT id_mahasiswa, id_kelas_mata_kuliah FROM registrasi WHERE id_registrasi = ? FOR UPDATE";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, registrationId);
             try (ResultSet result = statement.executeQuery()) {
@@ -170,14 +170,14 @@ public class EnrollmentDAO {
     }
 
     public java.util.Optional<String> findScheduleConflict(int studentId, int candidateClassId) throws SQLException {
-        String sql = "SELECT mk.nama_mata_kuliah FROM Registrasi r "
-                + "JOIN Kelas_Mata_Kuliah existing_class ON existing_class.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
-                + "JOIN Mata_Kuliah mk ON mk.id_mata_kuliah = existing_class.id_mata_kuliah "
-                + "JOIN Jadwal_Kelas existing_schedule ON existing_schedule.id_kelas_mata_kuliah = existing_class.id_kelas_mata_kuliah "
-                + "JOIN Waktu existing_time ON existing_time.id_waktu = existing_schedule.id_waktu "
-                + "JOIN Kelas_Mata_Kuliah candidate ON candidate.id_periode_akademik = existing_class.id_periode_akademik "
-                + "JOIN Jadwal_Kelas candidate_schedule ON candidate_schedule.id_kelas_mata_kuliah = candidate.id_kelas_mata_kuliah "
-                + "JOIN Waktu candidate_time ON candidate_time.id_waktu = candidate_schedule.id_waktu "
+        String sql = "SELECT mk.nama_mata_kuliah FROM registrasi r "
+                + "JOIN kelas_mata_kuliah existing_class ON existing_class.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
+                + "JOIN mata_kuliah mk ON mk.id_mata_kuliah = existing_class.id_mata_kuliah "
+                + "JOIN jadwal_kelas existing_schedule ON existing_schedule.id_kelas_mata_kuliah = existing_class.id_kelas_mata_kuliah "
+                + "JOIN waktu existing_time ON existing_time.id_waktu = existing_schedule.id_waktu "
+                + "JOIN kelas_mata_kuliah candidate ON candidate.id_periode_akademik = existing_class.id_periode_akademik "
+                + "JOIN jadwal_kelas candidate_schedule ON candidate_schedule.id_kelas_mata_kuliah = candidate.id_kelas_mata_kuliah "
+                + "JOIN waktu candidate_time ON candidate_time.id_waktu = candidate_schedule.id_waktu "
                 + "WHERE r.id_mahasiswa = ? AND candidate.id_kelas_mata_kuliah = ? "
                 + "AND existing_class.id_kelas_mata_kuliah <> candidate.id_kelas_mata_kuliah "
                 + "AND existing_time.hari = candidate_time.hari "
@@ -194,9 +194,9 @@ public class EnrollmentDAO {
     }
 
     public int totalCreditsForPeriod(int studentId, int academicPeriodId, int excludedRegistrationId) throws SQLException {
-        String sql = "SELECT COALESCE(SUM(mk.jumlah_sks), 0) AS total_sks FROM Registrasi r "
-                + "JOIN Kelas_Mata_Kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
-                + "JOIN Mata_Kuliah mk ON mk.id_mata_kuliah = k.id_mata_kuliah "
+        String sql = "SELECT COALESCE(SUM(mk.jumlah_sks), 0) AS total_sks FROM registrasi r "
+                + "JOIN kelas_mata_kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
+                + "JOIN mata_kuliah mk ON mk.id_mata_kuliah = k.id_mata_kuliah "
                 + "WHERE r.id_mahasiswa = ? AND k.id_periode_akademik = ? AND r.id_registrasi <> ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -213,13 +213,13 @@ public class EnrollmentDAO {
     public List<EnrollmentRow> findDetailed(Integer academicPeriodId, Integer studentId) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT r.id_registrasi, m.id_mahasiswa, k.id_kelas_mata_kuliah, m.nama_mahasiswa, m.nim, "
                 + "mk.kode_mata_kuliah, mk.nama_mata_kuliah, mk.jumlah_sks, d.nama_dosen, "
-                + "w.hari, w.pukul_mulai, w.pukul_selesai, r.nilai FROM Registrasi r "
-                + "JOIN Mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
-                + "JOIN Kelas_Mata_Kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
-                + "JOIN Mata_Kuliah mk ON mk.id_mata_kuliah = k.id_mata_kuliah "
-                + "LEFT JOIN Dosen d ON d.id_dosen = k.id_dosen "
-                + "LEFT JOIN Jadwal_Kelas j ON j.id_kelas_mata_kuliah = k.id_kelas_mata_kuliah "
-                + "LEFT JOIN Waktu w ON w.id_waktu = j.id_waktu WHERE 1 = 1");
+                + "w.hari, w.pukul_mulai, w.pukul_selesai, r.nilai FROM registrasi r "
+                + "JOIN mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
+                + "JOIN kelas_mata_kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
+                + "JOIN mata_kuliah mk ON mk.id_mata_kuliah = k.id_mata_kuliah "
+                + "LEFT JOIN dosen d ON d.id_dosen = k.id_dosen "
+                + "LEFT JOIN jadwal_kelas j ON j.id_kelas_mata_kuliah = k.id_kelas_mata_kuliah "
+                + "LEFT JOIN waktu w ON w.id_waktu = j.id_waktu WHERE 1 = 1");
         if (academicPeriodId != null) sql.append(" AND k.id_periode_akademik = ?");
         if (studentId != null) sql.append(" AND r.id_mahasiswa = ?");
         sql.append(" ORDER BY m.nim, mk.kode_mata_kuliah, w.hari, w.pukul_mulai");
@@ -248,7 +248,7 @@ public class EnrollmentDAO {
                 connection.setAutoCommit(false);
                 String grade;
                 try (PreparedStatement statement = connection.prepareStatement(
-                        "SELECT nilai FROM Registrasi WHERE id_registrasi = ? FOR UPDATE")) {
+                        "SELECT nilai FROM registrasi WHERE id_registrasi = ? FOR UPDATE")) {
                     statement.setInt(1, id);
                     try (ResultSet result = statement.executeQuery()) {
                         if (!result.next()) {
@@ -259,13 +259,13 @@ public class EnrollmentDAO {
                     }
                 }
                 if (grade != null && !grade.isBlank()) {
-                    throw new IllegalStateException("Registrasi yang sudah memiliki nilai huruf tidak dapat dihapus.");
+                    throw new IllegalStateException("registrasi yang sudah memiliki nilai huruf tidak dapat dihapus.");
                 }
                 if (hasTaskGrades(connection, id)) {
-                    throw new IllegalStateException("Registrasi yang sudah memiliki nilai tugas tidak dapat dihapus.");
+                    throw new IllegalStateException("registrasi yang sudah memiliki nilai tugas tidak dapat dihapus.");
                 }
                 try (PreparedStatement statement = connection.prepareStatement(
-                        "DELETE FROM Registrasi WHERE id_registrasi = ?")) {
+                        "DELETE FROM registrasi WHERE id_registrasi = ?")) {
                     statement.setInt(1, id);
                     boolean deleted = statement.executeUpdate() == 1;
                     connection.commit();
@@ -292,7 +292,7 @@ public class EnrollmentDAO {
 
     public boolean delete(int id) throws SQLException {
         try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM Registrasi WHERE id_registrasi = ?")) {
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM registrasi WHERE id_registrasi = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
         }

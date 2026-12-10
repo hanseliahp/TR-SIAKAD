@@ -13,10 +13,10 @@ public class TranscriptDAO {
     public List<TranscriptEntry> findGradedCourses(int studentId, Integer academicPeriodId) throws SQLException {
         String sql = "SELECT p.id_periode_akademik, p.tahun_ajar, p.semester, mk.kode_mata_kuliah, "
                 + "mk.nama_mata_kuliah, mk.jumlah_sks, r.nilai "
-                + "FROM Registrasi r "
-                + "JOIN Kelas_Mata_Kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
-                + "JOIN Mata_Kuliah mk ON mk.id_mata_kuliah = k.id_mata_kuliah "
-                + "JOIN Periode_Akademik p ON p.id_periode_akademik = k.id_periode_akademik "
+                + "FROM registrasi r "
+                + "JOIN kelas_mata_kuliah k ON k.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
+                + "JOIN mata_kuliah mk ON mk.id_mata_kuliah = k.id_mata_kuliah "
+                + "JOIN periode_akademik p ON p.id_periode_akademik = k.id_periode_akademik "
                 + "WHERE r.id_mahasiswa = ? AND r.nilai IS NOT NULL AND TRIM(r.nilai) <> ''"
                 + (academicPeriodId == null ? "" : " AND p.id_periode_akademik = ?")
                 + " ORDER BY p.tahun_ajar, p.semester, mk.kode_mata_kuliah";

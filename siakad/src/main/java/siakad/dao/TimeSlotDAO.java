@@ -13,7 +13,7 @@ import siakad.model.TimeSlot;
 
 public class TimeSlotDAO {
     public boolean insert(TimeSlot slot) throws SQLException {
-        String sql = "INSERT INTO Waktu (id_waktu, hari, pukul_mulai, pukul_selesai) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO waktu (id_waktu, hari, pukul_mulai, pukul_selesai) VALUES (?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, slot.getId());
@@ -25,7 +25,7 @@ public class TimeSlotDAO {
     }
 
     public List<TimeSlot> findAll() throws SQLException {
-        String sql = "SELECT id_waktu, hari, pukul_mulai, pukul_selesai FROM Waktu ORDER BY id_waktu";
+        String sql = "SELECT id_waktu, hari, pukul_mulai, pukul_selesai FROM waktu ORDER BY id_waktu";
         List<TimeSlot> slots = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -36,7 +36,7 @@ public class TimeSlotDAO {
     }
 
     public Optional<TimeSlot> findById(int id) throws SQLException {
-        String sql = "SELECT id_waktu, hari, pukul_mulai, pukul_selesai FROM Waktu WHERE id_waktu = ?";
+        String sql = "SELECT id_waktu, hari, pukul_mulai, pukul_selesai FROM waktu WHERE id_waktu = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -47,7 +47,7 @@ public class TimeSlotDAO {
     }
 
     public List<TimeSlot> search(String keyword) throws SQLException {
-        String sql = "SELECT id_waktu, hari, pukul_mulai, pukul_selesai FROM Waktu WHERE hari LIKE ? ORDER BY id_waktu";
+        String sql = "SELECT id_waktu, hari, pukul_mulai, pukul_selesai FROM waktu WHERE hari LIKE ? ORDER BY id_waktu";
         List<TimeSlot> slots = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -60,7 +60,7 @@ public class TimeSlotDAO {
     }
 
     public boolean update(TimeSlot slot) throws SQLException {
-        String sql = "UPDATE Waktu SET hari = ?, pukul_mulai = ?, pukul_selesai = ? WHERE id_waktu = ?";
+        String sql = "UPDATE waktu SET hari = ?, pukul_mulai = ?, pukul_selesai = ? WHERE id_waktu = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, slot.getDay());
@@ -73,7 +73,7 @@ public class TimeSlotDAO {
 
     public boolean delete(int id) throws SQLException {
         try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM Waktu WHERE id_waktu = ?")) {
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM waktu WHERE id_waktu = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
         }

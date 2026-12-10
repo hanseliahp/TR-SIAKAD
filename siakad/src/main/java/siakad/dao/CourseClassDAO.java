@@ -14,7 +14,7 @@ public class CourseClassDAO {
     private static final String COLUMNS = "id_kelas_mata_kuliah, id_mata_kuliah, id_dosen, id_ruang_kelas, id_periode_akademik";
 
     public boolean insert(CourseClass courseClass) throws SQLException {
-        String sql = "INSERT INTO Kelas_Mata_Kuliah (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO kelas_mata_kuliah (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, courseClass.getId());
@@ -27,7 +27,7 @@ public class CourseClassDAO {
     }
 
     public int count() throws SQLException {
-        String sql = "SELECT COUNT(*) FROM Kelas_Mata_Kuliah";
+        String sql = "SELECT COUNT(*) FROM kelas_mata_kuliah";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
@@ -37,7 +37,7 @@ public class CourseClassDAO {
     }
 
     public List<CourseClass> findAll() throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Kelas_Mata_Kuliah ORDER BY id_kelas_mata_kuliah";
+        String sql = "SELECT " + COLUMNS + " FROM kelas_mata_kuliah ORDER BY id_kelas_mata_kuliah";
         List<CourseClass> classes = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -48,7 +48,7 @@ public class CourseClassDAO {
     }
 
     public Optional<CourseClass> findById(int id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Kelas_Mata_Kuliah WHERE id_kelas_mata_kuliah = ?";
+        String sql = "SELECT " + COLUMNS + " FROM kelas_mata_kuliah WHERE id_kelas_mata_kuliah = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -59,7 +59,7 @@ public class CourseClassDAO {
     }
 
     public List<CourseClass> findByAcademicPeriodId(int academicPeriodId) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Kelas_Mata_Kuliah WHERE id_periode_akademik = ? ORDER BY id_kelas_mata_kuliah";
+        String sql = "SELECT " + COLUMNS + " FROM kelas_mata_kuliah WHERE id_periode_akademik = ? ORDER BY id_kelas_mata_kuliah";
         List<CourseClass> classes = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -72,7 +72,7 @@ public class CourseClassDAO {
     }
 
     public boolean update(CourseClass courseClass) throws SQLException {
-        String sql = "UPDATE Kelas_Mata_Kuliah SET id_mata_kuliah = ?, id_dosen = ?, id_ruang_kelas = ?, id_periode_akademik = ? WHERE id_kelas_mata_kuliah = ?";
+        String sql = "UPDATE kelas_mata_kuliah SET id_mata_kuliah = ?, id_dosen = ?, id_ruang_kelas = ?, id_periode_akademik = ? WHERE id_kelas_mata_kuliah = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             setRequiredInt(statement, 1, courseClass.getCourseId());
@@ -86,7 +86,7 @@ public class CourseClassDAO {
 
     public boolean delete(int id) throws SQLException {
         try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM Kelas_Mata_Kuliah WHERE id_kelas_mata_kuliah = ?")) {
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM kelas_mata_kuliah WHERE id_kelas_mata_kuliah = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
         }

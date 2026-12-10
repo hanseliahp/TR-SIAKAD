@@ -15,7 +15,7 @@ public class AssessmentDAO {
     public List<GradeEntry> findStudentsForClass(int courseClassId) throws SQLException {
         String sql = "SELECT r.id_registrasi, m.id_mahasiswa, m.nim, m.nama_mahasiswa, "
                 + "AVG(nt.nilai_tugas) AS rata_rata_tugas, r.nilai "
-                + "FROM Registrasi r JOIN Mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
+                + "FROM registrasi r JOIN mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
                 + "LEFT JOIN Tugas t ON t.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
                 + "LEFT JOIN nilai_tugas nt ON nt.id_tugas = t.id_tugas AND nt.id_registrasi = r.id_registrasi "
                 + "WHERE r.id_kelas_mata_kuliah = ? "
@@ -39,7 +39,7 @@ public class AssessmentDAO {
     }
 
     public void saveFinalGrades(int courseClassId, Map<Integer, String> grades) throws SQLException {
-        String sql = "UPDATE Registrasi SET nilai = ? WHERE id_registrasi = ? AND id_kelas_mata_kuliah = ?";
+        String sql = "UPDATE registrasi SET nilai = ? WHERE id_registrasi = ? AND id_kelas_mata_kuliah = ?";
         try (Connection connection = DatabaseConnection.getConnection()) {
             boolean originalAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);

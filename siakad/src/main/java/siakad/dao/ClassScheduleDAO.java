@@ -15,7 +15,7 @@ public class ClassScheduleDAO {
     private static final String TIME_ID = "id_waktu";
 
     public boolean insert(ClassSchedule schedule) throws SQLException {
-        String sql = "INSERT INTO Jadwal_Kelas (" + CLASS_ID + ", " + TIME_ID + ") VALUES (?, ?)";
+        String sql = "INSERT INTO jadwal_kelas (" + CLASS_ID + ", " + TIME_ID + ") VALUES (?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, schedule.getCourseClassId());
@@ -25,7 +25,7 @@ public class ClassScheduleDAO {
     }
 
     public List<ClassSchedule> findAll() throws SQLException {
-        String sql = "SELECT " + CLASS_ID + ", " + TIME_ID + " FROM Jadwal_Kelas ORDER BY " + CLASS_ID + ", " + TIME_ID;
+        String sql = "SELECT " + CLASS_ID + ", " + TIME_ID + " FROM jadwal_kelas ORDER BY " + CLASS_ID + ", " + TIME_ID;
         List<ClassSchedule> schedules = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -36,7 +36,7 @@ public class ClassScheduleDAO {
     }
 
     public Optional<ClassSchedule> findById(int courseClassId, int timeSlotId) throws SQLException {
-        String sql = "SELECT " + CLASS_ID + ", " + TIME_ID + " FROM Jadwal_Kelas WHERE " + CLASS_ID + " = ? AND " + TIME_ID + " = ?";
+        String sql = "SELECT " + CLASS_ID + ", " + TIME_ID + " FROM jadwal_kelas WHERE " + CLASS_ID + " = ? AND " + TIME_ID + " = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, courseClassId);
@@ -48,7 +48,7 @@ public class ClassScheduleDAO {
     }
 
     public List<ClassSchedule> findByCourseClassId(int courseClassId) throws SQLException {
-        String sql = "SELECT " + CLASS_ID + ", " + TIME_ID + " FROM Jadwal_Kelas WHERE " + CLASS_ID + " = ? ORDER BY " + TIME_ID;
+        String sql = "SELECT " + CLASS_ID + ", " + TIME_ID + " FROM jadwal_kelas WHERE " + CLASS_ID + " = ? ORDER BY " + TIME_ID;
         List<ClassSchedule> schedules = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -61,11 +61,11 @@ public class ClassScheduleDAO {
     }
 
     public boolean hasConflict(int courseClassId, int timeSlotId) throws SQLException {
-        String sql = "SELECT 1 FROM Kelas_Mata_Kuliah candidate "
-                + "JOIN Waktu requested_time ON requested_time.id_waktu = ? "
-                + "JOIN Kelas_Mata_Kuliah existing_class ON existing_class.id_periode_akademik = candidate.id_periode_akademik "
-                + "JOIN Jadwal_Kelas existing_schedule ON existing_schedule." + CLASS_ID + " = existing_class.id_kelas_mata_kuliah "
-                + "JOIN Waktu existing_time ON existing_time.id_waktu = existing_schedule." + TIME_ID + " "
+        String sql = "SELECT 1 FROM kelas_mata_kuliah candidate "
+                + "JOIN waktu requested_time ON requested_time.id_waktu = ? "
+                + "JOIN kelas_mata_kuliah existing_class ON existing_class.id_periode_akademik = candidate.id_periode_akademik "
+                + "JOIN jadwal_kelas existing_schedule ON existing_schedule." + CLASS_ID + " = existing_class.id_kelas_mata_kuliah "
+                + "JOIN waktu existing_time ON existing_time.id_waktu = existing_schedule." + TIME_ID + " "
                 + "WHERE candidate.id_kelas_mata_kuliah = ? "
                 + "AND candidate.id_periode_akademik IS NOT NULL "
                 + "AND existing_time.hari = requested_time.hari "
@@ -84,7 +84,7 @@ public class ClassScheduleDAO {
     }
 
     public boolean update(int oldCourseClassId, int oldTimeSlotId, ClassSchedule replacement) throws SQLException {
-        String sql = "UPDATE Jadwal_Kelas SET " + CLASS_ID + " = ?, " + TIME_ID + " = ? WHERE " + CLASS_ID + " = ? AND " + TIME_ID + " = ?";
+        String sql = "UPDATE jadwal_kelas SET " + CLASS_ID + " = ?, " + TIME_ID + " = ? WHERE " + CLASS_ID + " = ? AND " + TIME_ID + " = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, replacement.getCourseClassId());
@@ -96,7 +96,7 @@ public class ClassScheduleDAO {
     }
 
     public boolean delete(int courseClassId, int timeSlotId) throws SQLException {
-        String sql = "DELETE FROM Jadwal_Kelas WHERE " + CLASS_ID + " = ? AND " + TIME_ID + " = ?";
+        String sql = "DELETE FROM jadwal_kelas WHERE " + CLASS_ID + " = ? AND " + TIME_ID + " = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, courseClassId);

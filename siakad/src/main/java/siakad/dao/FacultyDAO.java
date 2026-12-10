@@ -12,7 +12,7 @@ import siakad.model.Faculty;
 
 public class FacultyDAO {
     public boolean insert(Faculty faculty) throws SQLException {
-        String sql = "INSERT INTO Fakultas (id_fakultas, kode_fakultas, nama_fakultas) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO fakultas (id_fakultas, kode_fakultas, nama_fakultas) VALUES (?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, faculty.getId());
@@ -23,7 +23,7 @@ public class FacultyDAO {
     }
 
     public List<Faculty> findAll() throws SQLException {
-        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas ORDER BY id_fakultas";
+        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM fakultas ORDER BY id_fakultas";
         List<Faculty> faculties = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -34,7 +34,7 @@ public class FacultyDAO {
     }
 
     public Optional<Faculty> findById(int id) throws SQLException {
-        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas WHERE id_fakultas = ?";
+        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM fakultas WHERE id_fakultas = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -45,7 +45,7 @@ public class FacultyDAO {
     }
 
     public List<Faculty> search(String keyword) throws SQLException {
-        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas "
+        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM fakultas "
                 + "WHERE kode_fakultas LIKE ? OR nama_fakultas LIKE ? ORDER BY id_fakultas";
         List<Faculty> faculties = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -61,7 +61,7 @@ public class FacultyDAO {
     }
 
     public boolean update(Faculty faculty) throws SQLException {
-        String sql = "UPDATE Fakultas SET kode_fakultas = ?, nama_fakultas = ? WHERE id_fakultas = ?";
+        String sql = "UPDATE fakultas SET kode_fakultas = ?, nama_fakultas = ? WHERE id_fakultas = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, faculty.getFacultyCode());
@@ -73,7 +73,7 @@ public class FacultyDAO {
 
     public boolean delete(int id) throws SQLException {
         try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM Fakultas WHERE id_fakultas = ?")) {
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM fakultas WHERE id_fakultas = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
         }

@@ -35,7 +35,7 @@ Nilai bawaan proyek menggunakan `jdbc:mariadb://localhost:3306/siakad_db`. Janga
 
 ## Basis data dan akun contoh
 
-Skema yang diharapkan berisi 14 tabel sebagaimana dirinci di [`docs/ERD.md`](docs/ERD.md). Skrip instalasi `db/siakad_db.sql` belum tersedia di proyek ini. Skrip otoritatif beserta data sampel yang disebutkan dalam permintaan tidak ditemukan pada berkas proyek yang dapat diakses, sehingga skrip tersebut tidak direkonstruksi atau diganti dengan skema buatan. Jangan menjalankan skrip instalasi penuh pada basis data yang sudah berisi data. Setelah skrip sumber yang disetujui tersedia, impor ke basis data baru `siakad_db` dan gunakan akun contoh yang tercantum di dalamnya.
+Skema yang diharapkan berisi 14 tabel sebagaimana dirinci di [`docs/ERD.md`](docs/ERD.md). Berkas SQL otoritatif seharusnya berada di `db/siakad_db.sql`, tetapi tidak ditemukan pada workspace yang diperiksa; skrip pengganti tidak dibuat. Setelah berkas tersebut tersedia, impor hanya ke basis data baru/kosong dengan `mysql -u root -p < db/siakad_db.sql` atau `mariadb -u root -p < db/siakad_db.sql`. Jangan jalankan pada basis data yang sudah berisi data. Akun contoh yang disebutkan: `admin` (ADMIN), `dosen1` (DOSEN), dan `mhs1` (MAHASISWA). Kata sandi contoh tidak disalin ke README; gunakan nilai pada sumber sampel yang disetujui.
 
 ## Verifikasi yang diketahui
 

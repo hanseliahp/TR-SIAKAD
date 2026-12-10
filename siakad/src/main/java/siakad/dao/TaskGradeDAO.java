@@ -17,7 +17,7 @@ public class TaskGradeDAO {
             requireTaskForClass(connection, courseClassId, taskId, false);
             String sql = "SELECT r.id_registrasi, r.id_mahasiswa, m.nim, m.nama_mahasiswa, "
                     + "nt.id_nilai_tugas, nt.tanggal_kumpul, nt.nilai_tugas "
-                    + "FROM Registrasi r JOIN Mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
+                    + "FROM registrasi r JOIN mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
                     + "LEFT JOIN nilai_tugas nt ON nt.id_registrasi = r.id_registrasi AND nt.id_tugas = ? "
                     + "WHERE r.id_kelas_mata_kuliah = ? ORDER BY m.nim, r.id_registrasi";
             List<TaskGrade> grades = new ArrayList<>();
@@ -86,7 +86,7 @@ public class TaskGradeDAO {
 
     private static void requireRegistrationForClass(Connection connection, int courseClassId,
             int registrationId) throws SQLException {
-        String sql = "SELECT id_kelas_mata_kuliah FROM Registrasi WHERE id_registrasi = ? FOR UPDATE";
+        String sql = "SELECT id_kelas_mata_kuliah FROM registrasi WHERE id_registrasi = ? FOR UPDATE";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, registrationId);
             try (ResultSet result = statement.executeQuery()) {

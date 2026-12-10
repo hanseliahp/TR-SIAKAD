@@ -21,7 +21,7 @@ public class AcademicPeriodDAO {
                 return true;
             });
         }
-        String sql = "INSERT INTO Periode_Akademik (" + COLUMNS + ") VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO periode_akademik (" + COLUMNS + ") VALUES (?, ?, ?, ?)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, period, false);
@@ -30,7 +30,7 @@ public class AcademicPeriodDAO {
     }
 
     public List<AcademicPeriod> findAll() throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Periode_Akademik ORDER BY id_periode_akademik";
+        String sql = "SELECT " + COLUMNS + " FROM periode_akademik ORDER BY id_periode_akademik";
         List<AcademicPeriod> periods = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -41,7 +41,7 @@ public class AcademicPeriodDAO {
     }
 
     public Optional<AcademicPeriod> findById(int id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Periode_Akademik WHERE id_periode_akademik = ?";
+        String sql = "SELECT " + COLUMNS + " FROM periode_akademik WHERE id_periode_akademik = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -52,7 +52,7 @@ public class AcademicPeriodDAO {
     }
 
     public List<AcademicPeriod> search(String keyword) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Periode_Akademik "
+        String sql = "SELECT " + COLUMNS + " FROM periode_akademik "
                 + "WHERE tahun_ajar LIKE ? OR semester LIKE ? ORDER BY id_periode_akademik";
         List<AcademicPeriod> periods = new ArrayList<>();
         try (Connection connection = DatabaseConnection.getConnection();
@@ -71,7 +71,7 @@ public class AcademicPeriodDAO {
         if (period.isActive()) {
             return inTransaction(connection -> {
                 lockPeriods(connection);
-                String sql = "UPDATE Periode_Akademik SET tahun_ajar = ?, semester = ? WHERE id_periode_akademik = ?";
+                String sql = "UPDATE periode_akademik SET tahun_ajar = ?, semester = ? WHERE id_periode_akademik = ?";
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     statement.setString(1, period.getAcademicYear());
                     statement.setString(2, period.getSemester());
@@ -84,7 +84,7 @@ public class AcademicPeriodDAO {
                 return true;
             });
         }
-        String sql = "UPDATE Periode_Akademik SET tahun_ajar = ?, semester = ?, status_aktif = FALSE "
+        String sql = "UPDATE periode_akademik SET tahun_ajar = ?, semester = ?, status_aktif = FALSE "
                 + "WHERE id_periode_akademik = ?";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -105,14 +105,14 @@ public class AcademicPeriodDAO {
     public boolean delete(int id) throws SQLException {
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "DELETE FROM Periode_Akademik WHERE id_periode_akademik = ?")) {
+                     "DELETE FROM periode_akademik WHERE id_periode_akademik = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
         }
     }
 
     private void insert(Connection connection, AcademicPeriod period) throws SQLException {
-        String sql = "INSERT INTO Periode_Akademik (" + COLUMNS + ") VALUES (?, ?, ?, FALSE)";
+        String sql = "INSERT INTO periode_akademik (" + COLUMNS + ") VALUES (?, ?, ?, FALSE)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, period.getId());
             statement.setString(2, period.getAcademicYear());
@@ -135,7 +135,7 @@ public class AcademicPeriodDAO {
 
     private static void lockPeriods(Connection connection) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT id_periode_akademik FROM Periode_Akademik FOR UPDATE");
+                "SELECT id_periode_akademik FROM periode_akademik FOR UPDATE");
              ResultSet result = statement.executeQuery()) {
             while (result.next()) {
                 result.getInt(1);
@@ -145,11 +145,11 @@ public class AcademicPeriodDAO {
 
     private static void activateLocked(Connection connection, int id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE Periode_Akademik SET status_aktif = FALSE WHERE status_aktif = TRUE")) {
+                "UPDATE periode_akademik SET status_aktif = FALSE WHERE status_aktif = TRUE")) {
             statement.executeUpdate();
         }
         try (PreparedStatement statement = connection.prepareStatement(
-                "UPDATE Periode_Akademik SET status_aktif = TRUE WHERE id_periode_akademik = ?")) {
+                "UPDATE periode_akademik SET status_aktif = TRUE WHERE id_periode_akademik = ?")) {
             statement.setInt(1, id);
             if (statement.executeUpdate() != 1) {
                 throw new SQLException("Academic period not found: " + id);
@@ -158,7 +158,7 @@ public class AcademicPeriodDAO {
     }
 
     private static Optional<AcademicPeriod> findById(Connection connection, int id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM Periode_Akademik WHERE id_periode_akademik = ?";
+        String sql = "SELECT " + COLUMNS + " FROM periode_akademik WHERE id_periode_akademik = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             try (ResultSet result = statement.executeQuery()) {

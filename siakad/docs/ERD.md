@@ -4,102 +4,102 @@ This diagram and summary are based on read-only `SHOW TABLES`, `SHOW CREATE TABL
 
 ```mermaid
 erDiagram
-    FAKULTAS ||--o{ PROGRAM_STUDI : contains
-    PROGRAM_STUDI ||--o{ MAHASISWA : has
-    PROGRAM_STUDI ||--o{ MATA_KULIAH : offers
-    DOSEN ||--o{ KELAS_MATA_KULIAH : teaches
-    MATA_KULIAH ||--o{ KELAS_MATA_KULIAH : scheduled_as
-    RUANG_KELAS ||--o{ KELAS_MATA_KULIAH : hosts
-    PERIODE_AKADEMIK ||--o{ KELAS_MATA_KULIAH : groups
-    KELAS_MATA_KULIAH ||--o{ JADWAL_KELAS : has
-    WAKTU ||--o{ JADWAL_KELAS : assigned_to
-    MAHASISWA ||--o{ REGISTRASI : enrolls
-    KELAS_MATA_KULIAH ||--o{ REGISTRASI : receives
-    KELAS_MATA_KULIAH ||--o{ TUGAS : assigns
-    TUGAS ||--o{ NILAI_TUGAS : records
-    REGISTRASI ||--o{ NILAI_TUGAS : receives
-    DOSEN o|--o| USER : account
-    MAHASISWA o|--o| USER : account
+    fakultas ||--o{ program_studi : contains
+    program_studi ||--o{ mahasiswa : has
+    program_studi ||--o{ mata_kuliah : offers
+    dosen ||--o{ kelas_mata_kuliah : teaches
+    mata_kuliah ||--o{ kelas_mata_kuliah : scheduled_as
+    ruang_kelas ||--o{ kelas_mata_kuliah : hosts
+    periode_akademik ||--o{ kelas_mata_kuliah : groups
+    kelas_mata_kuliah ||--o{ jadwal_kelas : has
+    waktu ||--o{ jadwal_kelas : assigned_to
+    mahasiswa ||--o{ registrasi : enrolls
+    kelas_mata_kuliah ||--o{ registrasi : receives
+    kelas_mata_kuliah ||--o{ tugas : assigns
+    tugas ||--o{ nilai_tugas : records
+    registrasi ||--o{ nilai_tugas : receives
+    dosen o|--o| user : account
+    mahasiswa o|--o| user : account
 
-    FAKULTAS {
+    fakultas {
         int id_fakultas PK
         varchar kode_fakultas UK
         varchar nama_fakultas
     }
-    PROGRAM_STUDI {
+    program_studi {
         int id_program_studi PK
         varchar kode_program_studi UK
         varchar program_studi
         int id_fakultas FK
         int biaya_sks
     }
-    MAHASISWA {
+    mahasiswa {
         int id_mahasiswa PK
         varchar nim UK
         varchar nama_mahasiswa
         int id_program_studi FK
     }
-    DOSEN {
+    dosen {
         int id_dosen PK
         varchar nip UK
         varchar nama_dosen
     }
-    MATA_KULIAH {
+    mata_kuliah {
         int id_mata_kuliah PK
         int id_program_studi FK
         varchar kode_mata_kuliah UK
         varchar nama_mata_kuliah
         int jumlah_sks
     }
-    PERIODE_AKADEMIK {
+    periode_akademik {
         int id_periode_akademik PK
         varchar tahun_ajar
         varchar semester
         boolean status_aktif
     }
-    RUANG_KELAS {
+    ruang_kelas {
         int id_ruang_kelas PK
         varchar kode_ruang_kelas UK
         varchar gedung
     }
-    WAKTU {
+    waktu {
         int id_waktu PK
         varchar hari
         time pukul_mulai
         time pukul_selesai
     }
-    KELAS_MATA_KULIAH {
+    kelas_mata_kuliah {
         int id_kelas_mata_kuliah PK
         int id_mata_kuliah FK
         int id_dosen FK
         int id_ruang_kelas FK
         int id_periode_akademik FK
     }
-    JADWAL_KELAS {
+    jadwal_kelas {
         int id_kelas_mata_kuliah PK, FK
         int id_waktu PK, FK
     }
-    REGISTRASI {
+    registrasi {
         int id_registrasi PK
         int id_mahasiswa FK
         int id_kelas_mata_kuliah FK
         varchar nilai
     }
-    TUGAS {
+    tugas {
         int id_tugas PK
         int id_kelas_mata_kuliah FK
         varchar judul_tugas
         text deskripsi
         datetime batas_pengumpulan
     }
-    NILAI_TUGAS {
+    nilai_tugas {
         int id_nilai_tugas PK
         int id_tugas FK
         int id_registrasi FK
         datetime tanggal_kumpul
         decimal nilai_tugas
     }
-    USER {
+    user {
         int id_user PK
         varchar username UK
         varchar password_hash
