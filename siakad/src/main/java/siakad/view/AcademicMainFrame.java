@@ -1,15 +1,10 @@
 package siakad.view;
 
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -17,7 +12,6 @@ import siakad.model.User;
 
 public class AcademicMainFrame extends javax.swing.JFrame {
     private static final Logger LOGGER = Logger.getLogger(AcademicMainFrame.class.getName());
-    private final Map<String, JFrame> openModules = new HashMap<>();
     private final User authenticatedUser;
 
     static {
@@ -43,27 +37,10 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         initComponents();
         JButton logoutButton = new JButton("Logout (" + authenticatedUser.getUsername() + ")");
         logoutButton.addActionListener(event -> {
-            for (JFrame module : openModules.values().toArray(JFrame[]::new)) module.dispose();
-            openModules.clear();
             dispose();
             onLogout.run();
         });
         footerPanel.add(logoutButton);
-        JButton tasksButton = new JButton("Tasks");
-        tasksButton.addActionListener(event -> openModule("tasks", "Tasks", TaskPanel::new));
-        menuPanel.add(tasksButton);
-        JButton taskGradesButton = new JButton("Task Grading");
-        taskGradesButton.addActionListener(event -> openModule("taskGrades", "Task Submission and Grading", TaskGradePanel::new));
-        menuPanel.add(taskGradesButton);
-        JButton usersButton = new JButton("Pengguna");
-        usersButton.addActionListener(event -> openModule("users", "Pengguna", () -> new UserPanel(authenticatedUser.getId())));
-        menuPanel.add(usersButton);
-        JButton assessmentButton = new JButton("Penilaian");
-        assessmentButton.addActionListener(event -> openModule("assessment", "Penilaian", AssessmentPanel::new));
-        menuPanel.add(assessmentButton);
-        JButton transcriptButton = new JButton("KHS / Transkrip");
-        transcriptButton.addActionListener(event -> openModule("transcript", "KHS / Transkrip", TranscriptPanel::new));
-        menuPanel.add(transcriptButton);
         siakad.util.IndonesianUi.localize(this);
         pack();
         setLocationRelativeTo(null);
@@ -81,6 +58,8 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         headerPanel = new javax.swing.JPanel();
         titleLabel = new javax.swing.JLabel();
         subtitleLabel = new javax.swing.JLabel();
+        bodyPanel = new javax.swing.JPanel();
+        sidebarPanel = new javax.swing.JPanel();
         menuPanel = new javax.swing.JPanel();
         dashboardButton = new javax.swing.JButton();
         studentsButton = new javax.swing.JButton();
@@ -88,15 +67,20 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         coursesButton = new javax.swing.JButton();
         classScheduleButton = new javax.swing.JButton();
         enrollmentButton = new javax.swing.JButton();
-        fillerLeft = new javax.swing.JPanel();
         masterDataButton = new javax.swing.JButton();
-        fillerRight = new javax.swing.JPanel();
+        tasksButton = new javax.swing.JButton();
+        taskGradesButton = new javax.swing.JButton();
+        usersButton = new javax.swing.JButton();
+        assessmentButton = new javax.swing.JButton();
+        transcriptButton = new javax.swing.JButton();
+        contentPanel = new javax.swing.JPanel();
+        welcomeLabel = new javax.swing.JLabel();
         footerPanel = new javax.swing.JPanel();
         exitButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("SIAKAD - Sistem Informasi Akademik");
-        setPreferredSize(new java.awt.Dimension(800, 520));
+        setPreferredSize(new java.awt.Dimension(1100, 700));
 
         headerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 10, 20));
         headerPanel.setLayout(new java.awt.GridLayout(0, 1, 0, 6));
@@ -113,11 +97,16 @@ public class AcademicMainFrame extends javax.swing.JFrame {
 
         getContentPane().add(headerPanel, java.awt.BorderLayout.NORTH);
 
-        menuPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 40, 10, 40));
-        menuPanel.setLayout(new java.awt.GridLayout(0, 3, 12, 12));
+        bodyPanel.setLayout(new java.awt.BorderLayout());
 
+        sidebarPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 20, 10, 10));
+        sidebarPanel.setLayout(new java.awt.BorderLayout());
+
+        menuPanel.setLayout(new java.awt.GridLayout(0, 1, 0, 6));
+
+        dashboardButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        dashboardButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         dashboardButton.setText("Dashboard");
-        dashboardButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         dashboardButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 dashboardButtonActionPerformed(evt);
@@ -125,8 +114,9 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(dashboardButton);
 
+        studentsButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        studentsButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         studentsButton.setText("Mahasiswa");
-        studentsButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         studentsButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 studentsButtonActionPerformed(evt);
@@ -134,8 +124,9 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(studentsButton);
 
+        lecturersButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lecturersButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         lecturersButton.setText("Dosen");
-        lecturersButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lecturersButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 lecturersButtonActionPerformed(evt);
@@ -143,8 +134,9 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(lecturersButton);
 
+        coursesButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        coursesButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         coursesButton.setText("Mata Kuliah");
-        coursesButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         coursesButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 coursesButtonActionPerformed(evt);
@@ -152,8 +144,9 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(coursesButton);
 
+        classScheduleButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        classScheduleButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         classScheduleButton.setText("Jadwal Kelas");
-        classScheduleButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         classScheduleButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 classScheduleButtonActionPerformed(evt);
@@ -161,27 +154,91 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         });
         menuPanel.add(classScheduleButton);
 
+        enrollmentButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        enrollmentButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         enrollmentButton.setText("Enrollment");
-        enrollmentButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         enrollmentButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 enrollmentButtonActionPerformed(evt);
             }
         });
         menuPanel.add(enrollmentButton);
-        menuPanel.add(fillerLeft);
 
+        masterDataButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        masterDataButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
         masterDataButton.setText("Master Data");
-        masterDataButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         masterDataButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 masterDataButtonActionPerformed(evt);
             }
         });
         menuPanel.add(masterDataButton);
-        menuPanel.add(fillerRight);
 
-        getContentPane().add(menuPanel, java.awt.BorderLayout.CENTER);
+        tasksButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tasksButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        tasksButton.setText("Tasks");
+        tasksButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                tasksButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(tasksButton);
+
+        taskGradesButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        taskGradesButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        taskGradesButton.setText("Task Grading");
+        taskGradesButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                taskGradesButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(taskGradesButton);
+
+        usersButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        usersButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        usersButton.setText("Pengguna");
+        usersButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                usersButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(usersButton);
+
+        assessmentButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        assessmentButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        assessmentButton.setText("Penilaian");
+        assessmentButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                assessmentButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(assessmentButton);
+
+        transcriptButton.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        transcriptButton.setHorizontalAlignment(javax.swing.SwingConstants.LEADING);
+        transcriptButton.setText("KHS / Transkrip");
+        transcriptButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                transcriptButtonActionPerformed(evt);
+            }
+        });
+        menuPanel.add(transcriptButton);
+
+        sidebarPanel.add(menuPanel, java.awt.BorderLayout.NORTH);
+
+        bodyPanel.add(sidebarPanel, java.awt.BorderLayout.WEST);
+
+        contentPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 20));
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        welcomeLabel.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
+        welcomeLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        welcomeLabel.setText("Pilih menu di sebelah kiri untuk membuka halaman.");
+        contentPanel.add(welcomeLabel, java.awt.BorderLayout.CENTER);
+
+        bodyPanel.add(contentPanel, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(bodyPanel, java.awt.BorderLayout.CENTER);
 
         footerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 20, 15, 20));
         footerPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
@@ -227,57 +284,69 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         openModule("masterData", "Master Data", MasterDataPanel::new);
     }//GEN-LAST:event_masterDataButtonActionPerformed
 
+    private void tasksButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tasksButtonActionPerformed
+        openModule("tasks", "Tasks", TaskPanel::new);
+    }//GEN-LAST:event_tasksButtonActionPerformed
+
+    private void taskGradesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_taskGradesButtonActionPerformed
+        openModule("taskGrades", "Task Submission and Grading", TaskGradePanel::new);
+    }//GEN-LAST:event_taskGradesButtonActionPerformed
+
+    private void usersButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usersButtonActionPerformed
+        openModule("users", "Pengguna", () -> new UserPanel(authenticatedUser.getId()));
+    }//GEN-LAST:event_usersButtonActionPerformed
+
+    private void assessmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_assessmentButtonActionPerformed
+        openModule("assessment", "Penilaian", AssessmentPanel::new);
+    }//GEN-LAST:event_assessmentButtonActionPerformed
+
+    private void transcriptButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_transcriptButtonActionPerformed
+        openModule("transcript", "KHS / Transkrip", TranscriptPanel::new);
+    }//GEN-LAST:event_transcriptButtonActionPerformed
+
     private void exitButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exitButtonActionPerformed
         System.exit(0);
     }//GEN-LAST:event_exitButtonActionPerformed
 
-    /** Opens the module in its own window; if it is already open, brings that window to the front. */
+    /** Shows the module in the content area on the right; the panel is rebuilt on each click so its data is fresh. */
     private void openModule(String key, String title, Supplier<? extends JComponent> factory) {
-        JFrame existing = openModules.get(key);
-        if (existing != null) {
-            existing.setState(JFrame.NORMAL);
-            existing.toFront();
-            return;
-        }
         try {
             JComponent panel = factory.get();
-            JFrame window = new JFrame("SIAKAD - " + title);
-            siakad.util.IndonesianUi.localize(window);
-            window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            window.add(panel);
-            window.setSize(1000, 650);
-            window.setLocationRelativeTo(this);
-            window.addWindowListener(new WindowAdapter() {
-                @Override
-                public void windowClosed(WindowEvent event) {
-                    openModules.remove(key);
-                }
-            });
-            openModules.put(key, window);
-            window.setVisible(true);
+            siakad.util.IndonesianUi.localize(panel);
+            contentPanel.removeAll();
+            contentPanel.add(panel, java.awt.BorderLayout.CENTER);
+            contentPanel.revalidate();
+            contentPanel.repaint();
         } catch (RuntimeException exception) {
-            LOGGER.log(Level.SEVERE, "Could not open the " + title + " window.", exception);
+            LOGGER.log(Level.SEVERE, "Could not open the " + title + " page.", exception);
             JOptionPane.showMessageDialog(this,
-                    siakad.util.IndonesianUi.errorMessage(exception, "Jendela modul tidak dapat dibuka."),
-                    "Jendela Gagal Dibuka", JOptionPane.ERROR_MESSAGE);
+                    siakad.util.IndonesianUi.errorMessage(exception, "Halaman modul tidak dapat dibuka."),
+                    "Halaman Gagal Dibuka", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton assessmentButton;
+    private javax.swing.JPanel bodyPanel;
     private javax.swing.JButton classScheduleButton;
+    private javax.swing.JPanel contentPanel;
     private javax.swing.JButton coursesButton;
     private javax.swing.JButton dashboardButton;
     private javax.swing.JButton enrollmentButton;
     private javax.swing.JButton exitButton;
-    private javax.swing.JPanel fillerLeft;
-    private javax.swing.JPanel fillerRight;
     private javax.swing.JPanel footerPanel;
     private javax.swing.JPanel headerPanel;
     private javax.swing.JButton lecturersButton;
     private javax.swing.JButton masterDataButton;
     private javax.swing.JPanel menuPanel;
+    private javax.swing.JPanel sidebarPanel;
     private javax.swing.JButton studentsButton;
     private javax.swing.JLabel subtitleLabel;
+    private javax.swing.JButton taskGradesButton;
+    private javax.swing.JButton tasksButton;
     private javax.swing.JLabel titleLabel;
+    private javax.swing.JButton transcriptButton;
+    private javax.swing.JButton usersButton;
+    private javax.swing.JLabel welcomeLabel;
     // End of variables declaration//GEN-END:variables
 }
