@@ -109,6 +109,10 @@ erDiagram
     }
 ```
 
+## Export diagram
+
+Diagram di atas dapat dirender menjadi SVG atau PNG tanpa mengubah skema: salin isi blok `mermaid` ke editor Mermaid (https://mermaid.live), pilih **Actions → PNG** atau **Actions → SVG**, lalu simpan hasilnya sebagai `docs/ERD.png` atau `docs/ERD.svg`. Pastikan seluruh 14 tabel terlihat sebelum menyertakan gambar pada presentasi.
+
 ## Integrity observed
 
 - Primary and foreign keys are present across the 14 tables. `jadwal_kelas` has a composite primary key `(id_kelas_mata_kuliah, id_waktu)`.

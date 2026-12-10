@@ -55,6 +55,15 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         JButton taskGradesButton = new JButton("Task Grading");
         taskGradesButton.addActionListener(event -> openModule("taskGrades", "Task Submission and Grading", TaskGradePanel::new));
         menuPanel.add(taskGradesButton);
+        JButton usersButton = new JButton("Pengguna");
+        usersButton.addActionListener(event -> openModule("users", "Pengguna", () -> new UserPanel(authenticatedUser.getId())));
+        menuPanel.add(usersButton);
+        JButton assessmentButton = new JButton("Penilaian");
+        assessmentButton.addActionListener(event -> openModule("assessment", "Penilaian", AssessmentPanel::new));
+        menuPanel.add(assessmentButton);
+        JButton transcriptButton = new JButton("KHS / Transkrip");
+        transcriptButton.addActionListener(event -> openModule("transcript", "KHS / Transkrip", TranscriptPanel::new));
+        menuPanel.add(transcriptButton);
         siakad.util.IndonesianUi.localize(this);
         pack();
         setLocationRelativeTo(null);
@@ -88,17 +97,16 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("SIAKAD - Sistem Informasi Akademik");
         setPreferredSize(new java.awt.Dimension(800, 520));
-        getContentPane().setLayout(new java.awt.BorderLayout());
 
         headerPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 10, 20));
         headerPanel.setLayout(new java.awt.GridLayout(0, 1, 0, 6));
 
-        titleLabel.setFont(new java.awt.Font("Segoe UI", 1, 28));
+        titleLabel.setFont(new java.awt.Font("Segoe UI", 1, 28)); // NOI18N
         titleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         titleLabel.setText("SIAKAD");
         headerPanel.add(titleLabel);
 
-        subtitleLabel.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        subtitleLabel.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         subtitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         subtitleLabel.setText("Sistem Informasi Akademik");
         headerPanel.add(subtitleLabel);
@@ -109,7 +117,7 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         menuPanel.setLayout(new java.awt.GridLayout(0, 3, 12, 12));
 
         dashboardButton.setText("Dashboard");
-        dashboardButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        dashboardButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         dashboardButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 dashboardButtonActionPerformed(evt);
@@ -118,7 +126,7 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         menuPanel.add(dashboardButton);
 
         studentsButton.setText("Mahasiswa");
-        studentsButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        studentsButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         studentsButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 studentsButtonActionPerformed(evt);
@@ -127,7 +135,7 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         menuPanel.add(studentsButton);
 
         lecturersButton.setText("Dosen");
-        lecturersButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        lecturersButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lecturersButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 lecturersButtonActionPerformed(evt);
@@ -136,7 +144,7 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         menuPanel.add(lecturersButton);
 
         coursesButton.setText("Mata Kuliah");
-        coursesButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        coursesButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         coursesButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 coursesButtonActionPerformed(evt);
@@ -145,7 +153,7 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         menuPanel.add(coursesButton);
 
         classScheduleButton.setText("Jadwal Kelas");
-        classScheduleButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        classScheduleButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         classScheduleButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 classScheduleButtonActionPerformed(evt);
@@ -154,29 +162,23 @@ public class AcademicMainFrame extends javax.swing.JFrame {
         menuPanel.add(classScheduleButton);
 
         enrollmentButton.setText("Enrollment");
-        enrollmentButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        enrollmentButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         enrollmentButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 enrollmentButtonActionPerformed(evt);
             }
         });
         menuPanel.add(enrollmentButton);
-
-        fillerLeft.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
-
         menuPanel.add(fillerLeft);
 
         masterDataButton.setText("Master Data");
-        masterDataButton.setFont(new java.awt.Font("Segoe UI", 0, 16));
+        masterDataButton.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         masterDataButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 masterDataButtonActionPerformed(evt);
             }
         });
         menuPanel.add(masterDataButton);
-
-        fillerRight.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
-
         menuPanel.add(fillerRight);
 
         getContentPane().add(menuPanel, java.awt.BorderLayout.CENTER);

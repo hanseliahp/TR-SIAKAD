@@ -14,6 +14,7 @@ import javax.swing.table.DefaultTableModel;
 import siakad.model.AcademicPeriod;
 import siakad.model.CourseClass;
 import siakad.model.Enrollment;
+import siakad.model.EnrollmentRow;
 import siakad.model.Student;
 import siakad.util.ValidationHelper;
 import siakad.viewmodel.EnrollmentViewModel;
@@ -21,21 +22,42 @@ import siakad.viewmodel.EnrollmentViewModel;
 public class EnrollmentPanel extends javax.swing.JPanel {
     private final EnrollmentViewModel viewModel = new EnrollmentViewModel();
     private final javax.swing.JComboBox<Object> periodFilterCombo = new javax.swing.JComboBox<>();
+    private final javax.swing.JComboBox<Object> studentFilterCombo = new javax.swing.JComboBox<>();
+    private final javax.swing.JLabel totalCreditsLabel = new javax.swing.JLabel("Total SKS: -");
     private boolean initializingPeriodFilter;
     private int activeTasks;
     private DefaultTableModel tableModel;
 
     public EnrollmentPanel() {
         initComponents();
-        formPanel.add(new javax.swing.JLabel("Academic period filter"));
+        formPanel.add(new javax.swing.JLabel("Filter Periode"));
         formPanel.add(periodFilterCombo);
+        formPanel.add(new javax.swing.JLabel("Filter Mahasiswa"));
+        formPanel.add(studentFilterCombo);
+        formPanel.add(totalCreditsLabel);
+        formPanel.add(new javax.swing.JLabel());
         periodFilterCombo.addActionListener(event -> applyPeriodFilter());
-        tableModel = (DefaultTableModel) table.getModel();
+        studentFilterCombo.addActionListener(event -> applyPeriodFilter());
+        tableModel = new DefaultTableModel(new Object[]{"ID Registrasi", "ID Mahasiswa", "ID Kelas",
+                "Nama Mahasiswa", "NIM", "Kode MK", "Mata Kuliah", "SKS", "Dosen", "Hari", "Waktu", "Nilai Huruf"}, 0) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        };
+        table.setModel(tableModel);
+        table.getColumnModel().getColumn(0).setMinWidth(0);
+        table.getColumnModel().getColumn(0).setMaxWidth(0);
+        table.getColumnModel().getColumn(1).setMinWidth(0);
+        table.getColumnModel().getColumn(1).setMaxWidth(0);
+        table.getColumnModel().getColumn(2).setMinWidth(0);
+        table.getColumnModel().getColumn(2).setMaxWidth(0);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting() && table.getSelectedRow() >= 0) populateForm();
         });
         configureRenderers();
+        gradeLabel.setText("Nilai Huruf (hanya baca)");
+        gradeField.setEditable(false);
+        gradeField.setFocusable(false);
+        updateButton.setText("Ubah Data");
         siakad.util.IndonesianUi.localize(this);
         refresh();
     }
@@ -193,7 +215,7 @@ public class EnrollmentPanel extends javax.swing.JPanel {
 
     private void refresh() {
         runAsync(() -> new RefreshData(viewModel.findStudents(), viewModel.findCourseClasses(),
-                viewModel.findAcademicPeriods(), viewModel.findAll()), this::showRefreshData);
+                viewModel.findAcademicPeriods(), viewModel.findDetailed(null, null)), this::showRefreshData);
     }
 
     private void showRefreshData(RefreshData data) {
@@ -201,21 +223,29 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         courseClassCombo.setModel(new DefaultComboBoxModel<>(data.courseClasses().toArray(CourseClass[]::new)));
         initializingPeriodFilter = true;
         DefaultComboBoxModel<Object> periods = new DefaultComboBoxModel<>();
-        periods.addElement("All periods");
+        periods.addElement("Semua Periode");
         data.periods().forEach(periods::addElement);
         periodFilterCombo.setModel(periods);
+        DefaultComboBoxModel<Object> studentFilters = new DefaultComboBoxModel<>();
+        studentFilters.addElement("Semua Mahasiswa");
+        data.students().forEach(student -> studentFilters.addElement(new StudentFilterOption(student)));
+        studentFilterCombo.setModel(studentFilters);
+        studentFilterCombo.setSelectedIndex(0);
         periodFilterCombo.setSelectedIndex(0);
         initializingPeriodFilter = false;
         showRows(data.enrollments());
+        updateTotalCredits();
     }
 
     private void applyPeriodFilter() {
         if (initializingPeriodFilter) return;
         Object selection = periodFilterCombo.getSelectedItem();
+        Object selectedStudent = studentFilterCombo.getSelectedItem();
+        Integer studentId = selectedStudent instanceof StudentFilterOption option ? option.student().getId() : null;
         if (selection instanceof AcademicPeriod period) {
-            runAsync(() -> viewModel.findByAcademicPeriodId(period.getId()), this::showRows);
+            runAsync(() -> viewModel.findDetailed(period.getId(), studentId), rows -> { showRows(rows); updateTotalCredits(); });
         } else {
-            runAsync(viewModel::findAll, this::showRows);
+            runAsync(() -> viewModel.findDetailed(null, studentId), rows -> { showRows(rows); updateTotalCredits(); });
         }
     }
 
@@ -227,7 +257,7 @@ public class EnrollmentPanel extends javax.swing.JPanel {
             if (student == null || courseClass == null) {
                 throw new IllegalArgumentException("Select an existing student and course class.");
             }
-            String grade = gradeField.getText().trim();
+            String grade = update ? gradeField.getText().trim() : "";
             enrollment = new Enrollment(parseId(), student.getId(), courseClass.getId(), grade.isEmpty() ? null : grade);
         } catch (IllegalArgumentException exception) {
             showError(exception);
@@ -286,6 +316,7 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         studentCombo.setEnabled(!busy);
         courseClassCombo.setEnabled(!busy);
         periodFilterCombo.setEnabled(!busy);
+        studentFilterCombo.setEnabled(!busy);
         addButton.setEnabled(!busy);
         updateButton.setEnabled(!busy);
         deleteButton.setEnabled(!busy);
@@ -293,11 +324,27 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         table.setEnabled(!busy);
     }
 
-    private void showRows(List<Enrollment> enrollments) {
+    private void showRows(List<EnrollmentRow> enrollments) {
         tableModel.setRowCount(0);
-        for (Enrollment enrollment : enrollments) {
-            tableModel.addRow(new Object[]{enrollment.getId(), enrollment.getStudentId(),
-                enrollment.getCourseClassId(), enrollment.getGrade()});
+        for (EnrollmentRow enrollment : enrollments) {
+            tableModel.addRow(new Object[]{enrollment.registrationId(), enrollment.studentId(), enrollment.courseClassId(),
+                enrollment.studentName(), enrollment.nim(), enrollment.courseCode(), enrollment.courseName(),
+                enrollment.credits(), enrollment.lecturerName(), enrollment.day(),
+                enrollment.startTime() + " - " + enrollment.endTime(), enrollment.grade()});
+        }
+    }
+
+    private void updateTotalCredits() {
+        Object periodSelection = periodFilterCombo.getSelectedItem();
+        Object studentSelection = studentFilterCombo.getSelectedItem();
+        if (periodSelection instanceof AcademicPeriod period && studentSelection instanceof StudentFilterOption option) {
+            try {
+                totalCreditsLabel.setText("Total SKS: " + viewModel.findTotalCredits(option.student().getId(), period.getId()));
+            } catch (java.sql.SQLException | IllegalArgumentException exception) {
+                showError(exception);
+            }
+        } else {
+            totalCreditsLabel.setText("Total SKS: pilih mahasiswa dan periode");
         }
     }
 
@@ -306,7 +353,7 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         idField.setText(String.valueOf(tableModel.getValueAt(row, 0)));
         selectStudent((Integer) tableModel.getValueAt(row, 1));
         selectCourseClass((Integer) tableModel.getValueAt(row, 2));
-        Object grade = tableModel.getValueAt(row, 3);
+        Object grade = tableModel.getValueAt(row, 11);
         gradeField.setText(grade == null ? "" : String.valueOf(grade));
     }
 
@@ -348,7 +395,11 @@ public class EnrollmentPanel extends javax.swing.JPanel {
     }
 
     private record RefreshData(List<Student> students, List<CourseClass> courseClasses,
-            List<AcademicPeriod> periods, List<Enrollment> enrollments) { }
+            List<AcademicPeriod> periods, List<EnrollmentRow> enrollments) { }
+
+    private record StudentFilterOption(Student student) {
+        @Override public String toString() { return student.getNim() + " - " + student.getName(); }
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel actionPanel;

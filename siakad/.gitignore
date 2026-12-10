@@ -1,0 +1,16 @@
+# Maven output
+/target/
+
+# NetBeans private/project-local state
+/nbproject/private/
+/nbactions.xml
+*.nbattrs
+
+# IDE/editor state
+.idea/
+.vscode/
+*.iml
+
+# Local configuration and logs
+.env
+*.log
