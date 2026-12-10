@@ -32,7 +32,11 @@ public class AssessmentPanel extends JPanel {
         @Override public boolean isCellEditable(int row, int column) { return column == 3; }
     };
     private final JTable table = new JTable(tableModel);
+    private final JButton loadButton = new JButton("Muat Peserta");
+    private final JButton suggestButton = new JButton("Saran dari Rata-rata Tugas");
+    private final JButton saveButton = new JButton("Simpan Semua");
     private List<GradeEntry> entries = List.of();
+    private int activeTasks;
 
     public AssessmentPanel() {
         setLayout(new BorderLayout(8, 8));
@@ -41,7 +45,6 @@ public class AssessmentPanel extends JPanel {
         selectors.add(periodBox);
         selectors.add(new JLabel("Kelas:"));
         selectors.add(classBox);
-        JButton loadButton = new JButton("Muat Peserta");
         loadButton.addActionListener(event -> loadStudents());
         selectors.add(loadButton);
         add(selectors, BorderLayout.NORTH);
@@ -51,10 +54,8 @@ public class AssessmentPanel extends JPanel {
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING));
-        JButton suggestButton = new JButton("Saran dari Rata-rata Tugas");
         suggestButton.addActionListener(event -> suggestGrades());
         actions.add(suggestButton);
-        JButton saveButton = new JButton("Simpan Semua");
         saveButton.addActionListener(event -> saveGrades());
         actions.add(saveButton);
         add(actions, BorderLayout.SOUTH);
@@ -64,16 +65,14 @@ public class AssessmentPanel extends JPanel {
     }
 
     private void loadPeriods() {
-        try {
+        runAsync(viewModel::findAcademicPeriods, periods -> {
             periodBox.removeAllItems();
-            for (AcademicPeriod period : viewModel.findAcademicPeriods()) periodBox.addItem(new PeriodOption(period));
+            for (AcademicPeriod period : periods) periodBox.addItem(new PeriodOption(period));
             if (periodBox.getItemCount() == 0) {
                 classBox.removeAllItems();
                 showMessage("Periode akademik tidak ditemukan.", JOptionPane.INFORMATION_MESSAGE);
             }
-        } catch (SQLException exception) {
-            reportFailure("Gagal memuat periode akademik.", exception);
-        }
+        });
     }
 
     private void loadClasses() {
@@ -82,13 +81,10 @@ public class AssessmentPanel extends JPanel {
         tableModel.setRowCount(0);
         entries = List.of();
         if (period == null) return;
-        try {
-            for (CourseClass courseClass : viewModel.findClasses(period.period().getId())) {
-                classBox.addItem(new ClassOption(courseClass));
-            }
-        } catch (SQLException | IllegalArgumentException exception) {
-            reportFailure("Gagal memuat kelas pada periode yang dipilih.", exception);
-        }
+        int periodId = period.period().getId();
+        runAsync(() -> viewModel.findClasses(periodId), classes -> {
+            for (CourseClass courseClass : classes) classBox.addItem(new ClassOption(courseClass));
+        });
     }
 
     private void loadStudents() {
@@ -97,8 +93,9 @@ public class AssessmentPanel extends JPanel {
             showMessage("Pilih kelas terlebih dahulu.", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        try {
-            entries = viewModel.findStudents(selectedClass.courseClass().getId());
+        int classId = selectedClass.courseClass().getId();
+        runAsync(() -> viewModel.findStudents(classId), loadedEntries -> {
+            entries = loadedEntries;
             tableModel.setRowCount(0);
             for (GradeEntry entry : entries) {
                 tableModel.addRow(new Object[]{entry.nim(), entry.studentName(),
@@ -106,9 +103,7 @@ public class AssessmentPanel extends JPanel {
                     entry.finalGrade() == null ? "" : entry.finalGrade()});
             }
             if (entries.isEmpty()) showMessage("Belum ada mahasiswa terdaftar pada kelas ini.", JOptionPane.INFORMATION_MESSAGE);
-        } catch (SQLException | IllegalArgumentException exception) {
-            reportFailure("Gagal memuat peserta kelas.", exception);
-        }
+        });
     }
 
     private void suggestGrades() {
@@ -130,17 +125,51 @@ public class AssessmentPanel extends JPanel {
             Object grade = tableModel.getValueAt(row, 3);
             grades.add(grade == null ? null : grade.toString());
         }
-        try {
-            viewModel.saveAll(selectedClass.courseClass().getId(), entries, grades);
-            showMessage("Seluruh nilai berhasil disimpan.", JOptionPane.INFORMATION_MESSAGE);
-        } catch (SQLException | IllegalArgumentException exception) {
-            reportFailure("Gagal menyimpan nilai.", exception);
-        }
+        int classId = selectedClass.courseClass().getId();
+        runAsync(() -> {
+            viewModel.saveAll(classId, entries, grades);
+            return Boolean.TRUE;
+        }, saved -> showMessage("Seluruh nilai berhasil disimpan.", JOptionPane.INFORMATION_MESSAGE));
     }
 
-    private void reportFailure(String message, Exception exception) {
-        LOGGER.log(Level.SEVERE, message, exception);
-        showMessage(message + " " + exception.getMessage(), JOptionPane.ERROR_MESSAGE);
+    private <T> void runAsync(java.util.concurrent.Callable<T> operation,
+            java.util.function.Consumer<T> onSuccess) {
+        if (activeTasks++ == 0) setBusy(true);
+        new javax.swing.SwingWorker<T, Void>() {
+            @Override
+            protected T doInBackground() throws Exception { return operation.call(); }
+
+            @Override
+            protected void done() {
+                try {
+                    onSuccess.accept(get());
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    showError(exception);
+                } catch (java.util.concurrent.ExecutionException exception) {
+                    showError(exception.getCause());
+                } finally {
+                    activeTasks--;
+                    setBusy(activeTasks > 0);
+                }
+            }
+        }.execute();
+    }
+
+    private void setBusy(boolean busy) {
+        periodBox.setEnabled(!busy);
+        classBox.setEnabled(!busy);
+        table.setEnabled(!busy);
+        loadButton.setEnabled(!busy);
+        suggestButton.setEnabled(!busy);
+        saveButton.setEnabled(!busy);
+    }
+
+    private void showError(Throwable exception) {
+        LOGGER.log(exception instanceof SQLException ? Level.SEVERE : Level.WARNING,
+                "Assessment operation failed.", exception);
+        showMessage(siakad.util.IndonesianUi.errorMessage(exception,
+                "Operasi penilaian tidak dapat diselesaikan."), JOptionPane.ERROR_MESSAGE);
     }
 
     private void showMessage(String message, int type) {

@@ -338,11 +338,8 @@ public class EnrollmentPanel extends javax.swing.JPanel {
         Object periodSelection = periodFilterCombo.getSelectedItem();
         Object studentSelection = studentFilterCombo.getSelectedItem();
         if (periodSelection instanceof AcademicPeriod period && studentSelection instanceof StudentFilterOption option) {
-            try {
-                totalCreditsLabel.setText("Total SKS: " + viewModel.findTotalCredits(option.student().getId(), period.getId()));
-            } catch (java.sql.SQLException | IllegalArgumentException exception) {
-                showError(exception);
-            }
+            runAsync(() -> viewModel.findTotalCredits(option.student().getId(), period.getId()),
+                    total -> totalCreditsLabel.setText("Total SKS: " + total));
         } else {
             totalCreditsLabel.setText("Total SKS: pilih mahasiswa dan periode");
         }

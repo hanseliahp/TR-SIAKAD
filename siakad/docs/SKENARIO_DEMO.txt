@@ -1,0 +1,17 @@
+SKENARIO DEMO ADMIN SIAKAD (sekitar 5-7 menit)
+
+PERSIAPAN
+- Gunakan hanya database demo/uji yang sudah berisi skema dan data contoh; jangan impor skrip yang mengandung DROP DATABASE ke basis data utama.
+- Pastikan layanan MySQL/MariaDB aktif dan koneksi aplikasi mengarah ke database demo.
+- Data acuan: admin/admin123; periode 2026/2027 Ganjil aktif (kelas 1-4); kelas 5-6 berada pada 2025/2026 dan sudah memiliki nilai. Andi = mahasiswa 1, Bella = mahasiswa 2, Dina = mahasiswa 4, Eko = mahasiswa 5.
+
+URUTAN DEMO
+1. Jalankan aplikasi, masuk dengan akun Admin, lalu tunjukkan Dashboard.
+2. Buka Master Data. Tampilkan data Fakultas, Program Studi, Mahasiswa, Dosen, Mata Kuliah, Periode, Ruang, dan Waktu yang sudah ada. Tunjukkan Jadwal Kelas; jelaskan kelas 1 (Senin 08.00-10.30) dan kelas 2 (Senin 10.30-13.00) berurutan, bukan bentrok.
+3. Buka Enrollment/KST. Pilih Andi dan periode aktif; tunjukkan tabel KST beserta nama MK, SKS, dosen, hari/jam, dan total SKS. Jika menambah registrasi saat demo, gunakan hanya kelas periode aktif yang belum terdaftar dan cek total SKS sebelum menyimpan.
+4. Buka Tugas. Pilih kelas 5 dan tampilkan tugas 5 (Tugas 1 - Flowchart).
+5. Buka Pengumpulan/Nilai Tugas. Pilih kelas 5 dan tugas 5. Pilih baris Andi (registrasi 8), lalu simpan nilai 95,00; pilih Bella (registrasi 9), lalu simpan 87,50. Data contoh sudah berisi nilai tersebut; memilih baris akan mengisi ID rekaman yang ada, jadi tidak perlu membuat ID baru.
+6. Buka Penilaian. Pilih periode 2025/2026 dan kelas 5, klik Muat Peserta, lalu Saran dari Rata-rata Tugas. Pastikan Andi (95,00) dan Bella (87,50) sama-sama disarankan A, kemudian klik Simpan Semua. Agar hasil KHS contoh Bella tetap 3,50, ubah kembali nilai huruf Bella menjadi AB dan klik Simpan Semua lagi.
+7. Buka KHS/Transkrip. Pilih Andi dan Semua Periode; tunjukkan IPK 4,00. Pilih periode kelas 5 untuk melihat IP semester 4,00. Contoh pembanding: Bella IPK 3,50; Dina 3,00 (nilai B); Eko 2,50 (nilai BC). Mahasiswa tanpa nilai menampilkan daftar kosong tanpa error.
+
+Catatan: gunakan database demo yang dapat dipulihkan sebelum mengubah registrasi, tugas, nilai tugas, atau nilai huruf. Jangan mengandalkan ID baru tertentu; pastikan ID belum digunakan pada tabel terkait.

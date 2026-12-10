@@ -16,7 +16,7 @@ public class AssessmentDAO {
         String sql = "SELECT r.id_registrasi, m.id_mahasiswa, m.nim, m.nama_mahasiswa, "
                 + "AVG(nt.nilai_tugas) AS rata_rata_tugas, r.nilai "
                 + "FROM registrasi r JOIN mahasiswa m ON m.id_mahasiswa = r.id_mahasiswa "
-                + "LEFT JOIN Tugas t ON t.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
+                + "LEFT JOIN tugas t ON t.id_kelas_mata_kuliah = r.id_kelas_mata_kuliah "
                 + "LEFT JOIN nilai_tugas nt ON nt.id_tugas = t.id_tugas AND nt.id_registrasi = r.id_registrasi "
                 + "WHERE r.id_kelas_mata_kuliah = ? "
                 + "GROUP BY r.id_registrasi, m.id_mahasiswa, m.nim, m.nama_mahasiswa, r.nilai "
