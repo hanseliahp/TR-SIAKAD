@@ -9,14 +9,15 @@ import java.util.List;
 import java.util.Optional;
 import siakad.db.DatabaseConnection;
 import siakad.model.User;
+import siakad.security.SessionContext;
 
-public class UserDAO {
+public class UserDAO extends SessionBoundDAO {
     private static final String COLUMNS = "id_user, username, password_hash, `role`, id_dosen, id_mahasiswa";
 
     public List<User> findAll() throws SQLException {
         List<User> users = new ArrayList<>();
         String sql = "SELECT " + COLUMNS + " FROM `user` ORDER BY id_user";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
             while (result.next()) users.add(map(result));
@@ -26,7 +27,7 @@ public class UserDAO {
 
     public Optional<User> findById(int id) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM `user` WHERE id_user = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             try (ResultSet result = statement.executeQuery()) {
@@ -37,7 +38,7 @@ public class UserDAO {
 
     public Optional<User> findByUsername(String username) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM `user` WHERE username = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAuthenticationConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, username);
             try (ResultSet result = statement.executeQuery()) {
@@ -48,7 +49,7 @@ public class UserDAO {
 
     public int nextId() throws SQLException {
         String sql = "SELECT COALESCE(MAX(id_user), 0) + 1 FROM `user`";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
             result.next();
@@ -63,7 +64,7 @@ public class UserDAO {
     public boolean existsByUsername(String username, Integer excludedUserId) throws SQLException {
         String sql = "SELECT 1 FROM `user` WHERE username = ?"
                 + (excludedUserId == null ? "" : " AND id_user <> ?") + " LIMIT 1";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, username);
             if (excludedUserId != null) statement.setInt(2, excludedUserId);
@@ -81,7 +82,7 @@ public class UserDAO {
         };
         String sql = "SELECT 1 FROM `user` WHERE `role` = ? AND " + linkColumn + " = ?"
                 + (excludedUserId == null ? "" : " AND id_user <> ?") + " LIMIT 1";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, role);
             statement.setInt(2, personId);
@@ -94,7 +95,7 @@ public class UserDAO {
 
     public boolean insert(User user) throws SQLException {
         String sql = "INSERT INTO `user` (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?)";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, user);
             return statement.executeUpdate() == 1;
@@ -105,7 +106,7 @@ public class UserDAO {
         boolean replacePassword = newPasswordHash != null && !newPasswordHash.isBlank();
         String sql = "UPDATE `user` SET username = ?, `role` = ?, id_dosen = ?, id_mahasiswa = ?"
                 + (replacePassword ? ", password_hash = ?" : "") + " WHERE id_user = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, user.getUsername());
             statement.setString(2, user.getRole());
@@ -119,7 +120,13 @@ public class UserDAO {
     }
 
     public boolean delete(int id) throws SQLException {
-        try (Connection connection = DatabaseConnection.getConnection();
+        SessionContext.requireAdmin();
+        int actorId = SessionContext.requireSession().getUser().getId();
+        return deleteForAdmin(id, actorId);
+    }
+
+    private boolean deleteUnsafe(int id) throws SQLException {
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement("DELETE FROM `user` WHERE id_user = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
@@ -127,7 +134,10 @@ public class UserDAO {
     }
 
     public boolean deleteForAdmin(int id, int actingAdminId) throws SQLException {
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        SessionContext.requireAdmin();
+        int authenticatedAdminId = SessionContext.requireSession().getUser().getId();
+        if (actingAdminId != authenticatedAdminId) throw new SecurityException("Identitas Admin tidak sesuai sesi.");
+        try (Connection connection = openAdminConnection()) {
             connection.setAutoCommit(false);
             try {
                 List<Integer> adminIds = new ArrayList<>();
@@ -136,7 +146,7 @@ public class UserDAO {
                      ResultSet result = statement.executeQuery()) {
                     while (result.next()) adminIds.add(result.getInt(1));
                 }
-                if (id == actingAdminId) throw new IllegalArgumentException("Akun yang sedang digunakan tidak dapat dihapus.");
+                if (id == authenticatedAdminId) throw new IllegalArgumentException("Akun yang sedang digunakan tidak dapat dihapus.");
 
                 String role = null;
                 try (PreparedStatement statement = connection.prepareStatement(
@@ -173,7 +183,7 @@ public class UserDAO {
 
     public boolean updatePasswordHash(int userId, String expectedHash, String newHash) throws SQLException {
         String sql = "UPDATE `user` SET password_hash = ? WHERE id_user = ? AND password_hash = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAuthenticationConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, newHash);
             statement.setInt(2, userId);

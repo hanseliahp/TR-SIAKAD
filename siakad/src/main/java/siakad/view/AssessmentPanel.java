@@ -13,6 +13,8 @@ import siakad.model.AcademicPeriod;
 import siakad.model.CourseClass;
 import siakad.model.Grade;
 import siakad.model.GradeEntry;
+import siakad.model.Role;
+import siakad.security.SessionContext;
 import siakad.viewmodel.AssessmentViewModel;
 
 public class AssessmentPanel extends javax.swing.JPanel {
@@ -27,7 +29,16 @@ public class AssessmentPanel extends javax.swing.JPanel {
         tableModel = (DefaultTableModel) table.getModel();
         JComboBox<String> gradeEditor = new JComboBox<>(new String[]{"", "A", "AB", "B", "BC", "C", "D", "E"});
         table.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(gradeEditor));
-        loadPeriods();
+        Role role = SessionContext.requireSession().getRole();
+        if (role == Role.ADMIN) {
+            loadPeriods();
+        } else if (role == Role.DOSEN) {
+            periodLabel.setVisible(false);
+            periodBox.setVisible(false);
+            loadAssignedClasses();
+        } else {
+            throw new SecurityException("Mahasiswa tidak dapat membuka penilaian kelas.");
+        }
     }
 
     /**
@@ -146,6 +157,15 @@ public class AssessmentPanel extends javax.swing.JPanel {
                 classBox.removeAllItems();
                 showMessage("Periode akademik tidak ditemukan.", JOptionPane.INFORMATION_MESSAGE);
             }
+        });
+    }
+
+    private void loadAssignedClasses() {
+        classBox.removeAllItems();
+        tableModel.setRowCount(0);
+        entries = List.of();
+        runAsync(viewModel::findAssignedClasses, classes -> {
+            for (CourseClass courseClass : classes) classBox.addItem(new ClassOption(courseClass));
         });
     }
 

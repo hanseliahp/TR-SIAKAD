@@ -8,20 +8,35 @@ import siakad.dao.StudentDAO;
 import siakad.dao.TranscriptDAO;
 import siakad.model.AcademicPeriod;
 import siakad.model.Grade;
+import siakad.model.Role;
 import siakad.model.Student;
 import siakad.model.TranscriptEntry;
 import siakad.model.TranscriptSummary;
+import siakad.security.SessionContext;
 
 public class TranscriptViewModel {
     private final StudentDAO studentDAO = new StudentDAO();
     private final AcademicPeriodDAO periodDAO = new AcademicPeriodDAO();
     private final TranscriptDAO transcriptDAO = new TranscriptDAO();
 
-    public List<Student> findStudents() throws SQLException { return studentDAO.findAll(); }
-    public List<AcademicPeriod> findAcademicPeriods() throws SQLException { return periodDAO.findAll(); }
+    public List<Student> findStudents() throws SQLException {
+        SessionContext.requireAdmin();
+        return studentDAO.findAll();
+    }
+
+    public List<AcademicPeriod> findAcademicPeriods() throws SQLException {
+        SessionContext.requireAdmin();
+        return periodDAO.findAll();
+    }
 
     public TranscriptSummary load(int studentId, Integer selectedPeriodId) throws SQLException {
-        if (studentId <= 0) throw new IllegalArgumentException("Pilih mahasiswa yang valid.");
+        Role role = SessionContext.requireSession().getRole();
+        if (role != Role.ADMIN && (role != Role.MAHASISWA || studentId != SessionContext.requireStudentId())) {
+            throw new SecurityException("Akses transkrip ditolak.");
+        }
+        if (studentId <= 0 || (selectedPeriodId != null && selectedPeriodId <= 0)) {
+            throw new IllegalArgumentException("Pilih mahasiswa dan periode yang valid.");
+        }
         List<TranscriptEntry> allEntries = transcriptDAO.findGradedCourses(studentId, null);
         List<TranscriptEntry> selectedEntries = new ArrayList<>();
         for (TranscriptEntry entry : allEntries) {
@@ -29,6 +44,10 @@ public class TranscriptViewModel {
         }
         double semesterIndex = selectedPeriodId == null ? 0.0 : calculateIndex(selectedEntries);
         return new TranscriptSummary(List.copyOf(selectedEntries), semesterIndex, calculateIndex(allEntries));
+    }
+
+    public TranscriptSummary loadOwn(Integer selectedPeriodId) throws SQLException {
+        return load(SessionContext.requireStudentId(), selectedPeriodId);
     }
 
     public static double calculateIndex(List<TranscriptEntry> entries) {

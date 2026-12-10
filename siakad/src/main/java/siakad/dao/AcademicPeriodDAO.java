@@ -10,7 +10,7 @@ import java.util.Optional;
 import siakad.db.DatabaseConnection;
 import siakad.model.AcademicPeriod;
 
-public class AcademicPeriodDAO {
+public class AcademicPeriodDAO extends SessionBoundDAO {
     private static final String COLUMNS = "id_periode_akademik, tahun_ajar, semester, status_aktif";
 
     public boolean insert(AcademicPeriod period) throws SQLException {
@@ -22,7 +22,7 @@ public class AcademicPeriodDAO {
             });
         }
         String sql = "INSERT INTO periode_akademik (" + COLUMNS + ") VALUES (?, ?, ?, ?)";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, period, false);
             return statement.executeUpdate() == 1;
@@ -32,7 +32,7 @@ public class AcademicPeriodDAO {
     public List<AcademicPeriod> findAll() throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM periode_akademik ORDER BY id_periode_akademik";
         List<AcademicPeriod> periods = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
             while (result.next()) periods.add(map(result));
@@ -42,7 +42,7 @@ public class AcademicPeriodDAO {
 
     public Optional<AcademicPeriod> findById(int id) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM periode_akademik WHERE id_periode_akademik = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             try (ResultSet result = statement.executeQuery()) {
@@ -55,7 +55,7 @@ public class AcademicPeriodDAO {
         String sql = "SELECT " + COLUMNS + " FROM periode_akademik "
                 + "WHERE tahun_ajar LIKE ? OR semester LIKE ? ORDER BY id_periode_akademik";
         List<AcademicPeriod> periods = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             String pattern = "%" + keyword + "%";
             statement.setString(1, pattern);
@@ -86,7 +86,7 @@ public class AcademicPeriodDAO {
         }
         String sql = "UPDATE periode_akademik SET tahun_ajar = ?, semester = ?, status_aktif = FALSE "
                 + "WHERE id_periode_akademik = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, period.getAcademicYear());
             statement.setString(2, period.getSemester());
@@ -103,7 +103,7 @@ public class AcademicPeriodDAO {
     }
 
     public boolean delete(int id) throws SQLException {
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(
                      "DELETE FROM periode_akademik WHERE id_periode_akademik = ?")) {
             statement.setInt(1, id);
@@ -167,8 +167,8 @@ public class AcademicPeriodDAO {
         }
     }
 
-    private static <T> T inTransaction(TransactionWork<T> work) throws SQLException {
-        try (Connection connection = DatabaseConnection.getConnection()) {
+    private <T> T inTransaction(TransactionWork<T> work) throws SQLException {
+        try (Connection connection = openAdminConnection()) {
             boolean autoCommit = connection.getAutoCommit();
             Throwable failure = null;
             try {

@@ -3,31 +3,69 @@ package siakad.viewmodel;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import siakad.dao.ClassScheduleDAO;
 import siakad.dao.StudentDAO;
 import siakad.dao.StudyProgramDAO;
+import siakad.model.ClassSchedule;
+import siakad.model.Role;
 import siakad.model.Student;
+import siakad.model.StudentProfile;
+import siakad.security.SessionContext;
 import siakad.util.ValidationHelper;
 
 public class StudentViewModel {
     private final StudentDAO studentDAO = new StudentDAO();
     private final StudyProgramDAO studyProgramDAO = new StudyProgramDAO();
+    private final ClassScheduleDAO classScheduleDAO = new ClassScheduleDAO();
 
-    public StudentDAO getStudentDAO() { return studentDAO; }
-    public List<Student> findAll() throws SQLException { return studentDAO.findAll(); }
-    public Optional<Student> findById(int id) throws SQLException { return studentDAO.findById(id); }
-    public List<Student> search(String keyword) throws SQLException { return studentDAO.search(keyword); }
+    public List<Student> findAll() throws SQLException {
+        SessionContext.requireAdmin();
+        return studentDAO.findAll();
+    }
+
+    public Optional<Student> findById(int id) throws SQLException {
+        Role role = SessionContext.requireSession().getRole();
+        if (role == Role.ADMIN) return studentDAO.findById(id);
+        if (role == Role.MAHASISWA && id == SessionContext.requireStudentId()) {
+            return studentDAO.findOwnProfile();
+        }
+        throw new SecurityException("Akses profil mahasiswa ditolak.");
+    }
+
+    public Optional<Student> findOwnProfile() throws SQLException {
+        SessionContext.requireStudentId();
+        return studentDAO.findOwnProfile();
+    }
+
+    public Optional<StudentProfile> findOwnProfileDetails() throws SQLException {
+        SessionContext.requireStudentId();
+        return studentDAO.findOwnProfileDetails();
+    }
+
+    public List<ClassSchedule> findOwnSchedules() throws SQLException {
+        SessionContext.requireStudentId();
+        return classScheduleDAO.findSchedulesForCurrentStudent();
+    }
+
+    public List<Student> search(String keyword) throws SQLException {
+        SessionContext.requireAdmin();
+        return studentDAO.search(keyword);
+    }
 
     public boolean insert(Student student) throws SQLException {
+        SessionContext.requireAdmin();
         validate(student);
         return studentDAO.insert(student);
     }
 
     public boolean update(Student student) throws SQLException {
+        SessionContext.requireAdmin();
         validate(student);
         return studentDAO.update(student);
     }
 
     public boolean delete(int id) throws SQLException {
+        SessionContext.requireAdmin();
         return studentDAO.delete(id);
     }
 

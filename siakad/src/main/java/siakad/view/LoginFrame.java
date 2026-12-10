@@ -9,7 +9,8 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import siakad.model.User;
+import siakad.model.UserSession;
+import siakad.security.InvalidAccountException;
 import siakad.viewmodel.UserViewModel;
 
 public final class LoginFrame extends javax.swing.JFrame {
@@ -19,6 +20,7 @@ public final class LoginFrame extends javax.swing.JFrame {
     public LoginFrame() {
         applyNimbusLookAndFeel();
         initComponents();
+        setTitle("SIAKAD - Masuk");
         siakad.util.IndonesianUi.localize(this);
         getRootPane().setDefaultButton(loginButton);
         pack();
@@ -157,35 +159,41 @@ public final class LoginFrame extends javax.swing.JFrame {
         }
 
         setBusy(true);
-        new SwingWorker<Optional<User>, Void>() {
+        new SwingWorker<Optional<UserSession>, Void>() {
             @Override
-            protected Optional<User> doInBackground() throws SQLException {
-                return viewModel.authenticateAdmin(username, password);
+            protected Optional<UserSession> doInBackground() throws SQLException {
+                return viewModel.authenticate(username, password);
             }
 
             @Override
             protected void done() {
                 try {
-                    Optional<User> authenticated = get();
+                    Optional<UserSession> authenticated = get();
                     if (authenticated.isEmpty()) {
                         JOptionPane.showMessageDialog(LoginFrame.this,
-                                "Nama pengguna atau kata sandi salah, atau akun ini bukan Administrator.",
+                                "Nama pengguna atau kata sandi salah.",
                                 "Gagal Masuk", JOptionPane.ERROR_MESSAGE);
                         return;
                     }
-                    dispose();
-                    new AcademicMainFrame(authenticated.get(), () -> new LoginFrame().setVisible(true))
-                            .setVisible(true);
+
+                    openAuthenticatedSession(authenticated.get());
+
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     showDatabaseError(exception);
                 } catch (ExecutionException exception) {
-                    showDatabaseError(exception.getCause());
+                    handleAuthenticationError(exception.getCause());
                 } finally {
                     setBusy(false);
                 }
             }
         }.execute();
+    }
+
+    private void openAuthenticatedSession(UserSession session) {
+        MainFrame mainFrame = new MainFrame(session, () -> new LoginFrame().setVisible(true));
+        dispose();
+        mainFrame.setVisible(true);
     }
 
     private void setBusy(boolean busy) {
@@ -195,8 +203,18 @@ public final class LoginFrame extends javax.swing.JFrame {
         exitButton.setEnabled(!busy);
     }
 
+    private void handleAuthenticationError(Throwable exception) {
+        if (exception instanceof InvalidAccountException
+                || exception instanceof IllegalArgumentException) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(),
+                    "Akun Tidak Valid", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        showDatabaseError(exception);
+    }
+
     private void showDatabaseError(Throwable exception) {
-        LOGGER.log(Level.SEVERE, "Admin sign-in failed.", exception);
+        LOGGER.log(Level.SEVERE, "Sign-in failed.", exception);
         JOptionPane.showMessageDialog(this,
                 "Layanan masuk tidak tersedia. Periksa pengaturan koneksi basis data, lalu coba lagi.",
                 "Kesalahan Masuk", JOptionPane.ERROR_MESSAGE);

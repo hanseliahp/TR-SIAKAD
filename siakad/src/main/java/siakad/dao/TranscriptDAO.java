@@ -7,10 +7,20 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import siakad.db.DatabaseConnection;
+import siakad.model.Role;
 import siakad.model.TranscriptEntry;
+import siakad.security.SessionContext;
 
-public class TranscriptDAO {
+public class TranscriptDAO extends SessionBoundDAO {
     public List<TranscriptEntry> findGradedCourses(int studentId, Integer academicPeriodId) throws SQLException {
+        Role role = SessionContext.requireSession().getRole();
+        boolean admin = role == Role.ADMIN;
+        if (!admin && (role != Role.MAHASISWA || studentId != SessionContext.requireStudentId())) {
+            throw new SecurityException("Akses transkrip hanya untuk Admin atau mahasiswa pemilik data.");
+        }
+        if (studentId <= 0 || (academicPeriodId != null && academicPeriodId <= 0)) {
+            throw new IllegalArgumentException("Identitas mahasiswa atau periode tidak valid.");
+        }
         String sql = "SELECT p.id_periode_akademik, p.tahun_ajar, p.semester, mk.kode_mata_kuliah, "
                 + "mk.nama_mata_kuliah, mk.jumlah_sks, r.nilai "
                 + "FROM registrasi r "
@@ -21,7 +31,7 @@ public class TranscriptDAO {
                 + (academicPeriodId == null ? "" : " AND p.id_periode_akademik = ?")
                 + " ORDER BY p.tahun_ajar, p.semester, mk.kode_mata_kuliah";
         List<TranscriptEntry> entries = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = admin ? openAdminConnection() : openUserScopedConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, studentId);
             if (academicPeriodId != null) statement.setInt(2, academicPeriodId);
