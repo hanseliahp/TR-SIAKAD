@@ -10,10 +10,10 @@ import java.util.Optional;
 import siakad.db.DatabaseConnection;
 import siakad.model.Faculty;
 
-public class FacultyDAO {
+public class FacultyDAO extends SessionBoundDAO {
     public boolean insert(Faculty faculty) throws SQLException {
-        String sql = "INSERT INTO Fakultas (id_fakultas, kode_fakultas, nama_fakultas) VALUES (?, ?, ?)";
-        try (Connection connection = DatabaseConnection.getConnection();
+        String sql = "INSERT INTO fakultas (id_fakultas, kode_fakultas, nama_fakultas) VALUES (?, ?, ?)";
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, faculty.getId());
             statement.setString(2, faculty.getFacultyCode());
@@ -23,9 +23,9 @@ public class FacultyDAO {
     }
 
     public List<Faculty> findAll() throws SQLException {
-        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas ORDER BY id_fakultas";
+        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM fakultas ORDER BY id_fakultas";
         List<Faculty> faculties = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
             while (result.next()) faculties.add(map(result));
@@ -34,8 +34,8 @@ public class FacultyDAO {
     }
 
     public Optional<Faculty> findById(int id) throws SQLException {
-        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas WHERE id_fakultas = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM fakultas WHERE id_fakultas = ?";
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             try (ResultSet result = statement.executeQuery()) {
@@ -45,10 +45,10 @@ public class FacultyDAO {
     }
 
     public List<Faculty> search(String keyword) throws SQLException {
-        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM Fakultas "
+        String sql = "SELECT id_fakultas, kode_fakultas, nama_fakultas FROM fakultas "
                 + "WHERE kode_fakultas LIKE ? OR nama_fakultas LIKE ? ORDER BY id_fakultas";
         List<Faculty> faculties = new ArrayList<>();
-        try (Connection connection = DatabaseConnection.getConnection();
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             String pattern = "%" + keyword + "%";
             statement.setString(1, pattern);
@@ -61,8 +61,8 @@ public class FacultyDAO {
     }
 
     public boolean update(Faculty faculty) throws SQLException {
-        String sql = "UPDATE Fakultas SET kode_fakultas = ?, nama_fakultas = ? WHERE id_fakultas = ?";
-        try (Connection connection = DatabaseConnection.getConnection();
+        String sql = "UPDATE fakultas SET kode_fakultas = ?, nama_fakultas = ? WHERE id_fakultas = ?";
+        try (Connection connection = openAdminConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, faculty.getFacultyCode());
             statement.setString(2, faculty.getName());
@@ -72,8 +72,8 @@ public class FacultyDAO {
     }
 
     public boolean delete(int id) throws SQLException {
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM Fakultas WHERE id_fakultas = ?")) {
+        try (Connection connection = openAdminConnection();
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM fakultas WHERE id_fakultas = ?")) {
             statement.setInt(1, id);
             return statement.executeUpdate() == 1;
         }

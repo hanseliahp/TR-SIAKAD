@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
+import siakad.security.SessionContext;
 
 public final class DatabaseConnection {
 
@@ -17,7 +18,19 @@ public final class DatabaseConnection {
     private DatabaseConnection() { }
 
     public static Connection getConnection() throws SQLException {
+        SessionContext.requireDatabaseConnectionAccess();
+        return openConfiguredConnection();
+    }
 
+    public static void testConnection() throws SQLException {
+        try (Connection connection = openConfiguredConnection()) {
+            if (!connection.isValid(2)) {
+                throw new SQLException("The database connection is not valid.");
+            }
+        }
+    }
+
+    private static Connection openConfiguredConnection() throws SQLException {
         String url = setting(
                 "siakad.db.url",
                 "SIAKAD_DB_URL",

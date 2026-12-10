@@ -94,17 +94,14 @@ public final class TaskGradePanel extends javax.swing.JPanel {
 
         recordIdLabel.setText("Grade record ID (required for a new record)");
         formPanel.add(recordIdLabel);
-
         formPanel.add(recordIdField);
 
         submissionDateLabel.setText("Submission date (optional, yyyy-MM-dd HH:mm:ss)");
         formPanel.add(submissionDateLabel);
-
         formPanel.add(submissionDateField);
 
         scoreLabel.setText("Task score (optional, 0-100)");
         formPanel.add(scoreLabel);
-
         formPanel.add(scoreField);
 
         add(formPanel, java.awt.BorderLayout.NORTH);
@@ -128,8 +125,6 @@ public final class TaskGradePanel extends javax.swing.JPanel {
         tableScrollPane.setViewportView(table);
 
         add(tableScrollPane, java.awt.BorderLayout.CENTER);
-
-        actionPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
         saveButton.setText("Save submission / score");
         saveButton.addActionListener(new java.awt.event.ActionListener() {

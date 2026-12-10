@@ -9,36 +9,36 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import siakad.model.User;
+import siakad.model.UserSession;
+import siakad.security.InvalidAccountException;
 import siakad.viewmodel.UserViewModel;
 
 public final class LoginFrame extends javax.swing.JFrame {
     private static final Logger LOGGER = Logger.getLogger(LoginFrame.class.getName());
-
-    static {
-        // Nimbus is bundled with the JDK and draws rounded buttons/fields; it must be set before any component is created.
-        try {
-            if (!"Nimbus".equals(UIManager.getLookAndFeel().getName())) {
-                for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                    if ("Nimbus".equals(info.getName())) {
-                        UIManager.setLookAndFeel(info.getClassName());
-                        break;
-                    }
-                }
-            }
-        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException exception) {
-            LOGGER.log(Level.WARNING, "Could not apply the Nimbus look and feel.", exception);
-        }
-    }
-
     private final UserViewModel viewModel = new UserViewModel();
 
     public LoginFrame() {
+        applyNimbusLookAndFeel();
         initComponents();
+        setTitle("SIAKAD - Masuk");
         siakad.util.IndonesianUi.localize(this);
+        getRootPane().setDefaultButton(loginButton);
         pack();
-        setResizable(false);
         setLocationRelativeTo(null);
+    }
+
+    private static void applyNimbusLookAndFeel() {
+        try {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException
+                | UnsupportedLookAndFeelException ex) {
+            LOGGER.log(Level.FINE, "Nimbus Look and Feel tidak tersedia.", ex);
+        }
     }
 
     /**
@@ -50,42 +50,26 @@ public final class LoginFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        formPanel = new javax.swing.JPanel();
         usernameLabel = new javax.swing.JLabel();
         usernameField = new javax.swing.JTextField();
         passwordLabel = new javax.swing.JLabel();
         passwordField = new javax.swing.JPasswordField();
-        actionPanel = new javax.swing.JPanel();
         loginButton = new javax.swing.JButton();
         exitButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("SIAKAD - Admin Sign In");
-        getContentPane().setLayout(new java.awt.BorderLayout(8, 8));
-
-        formPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 12, 20));
-        formPanel.setLayout(new java.awt.GridLayout(0, 2, 8, 8));
+        setResizable(false);
 
         usernameLabel.setText("Username");
-        formPanel.add(usernameLabel);
-
-        usernameField.setColumns(20);
-        formPanel.add(usernameField);
 
         passwordLabel.setText("Password");
-        formPanel.add(passwordLabel);
 
-        passwordField.setColumns(20);
         passwordField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 passwordFieldActionPerformed(evt);
             }
         });
-        formPanel.add(passwordField);
-
-        getContentPane().add(formPanel, java.awt.BorderLayout.CENTER);
-
-        actionPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER));
 
         loginButton.setText("Sign in");
         loginButton.addActionListener(new java.awt.event.ActionListener() {
@@ -93,7 +77,6 @@ public final class LoginFrame extends javax.swing.JFrame {
                 loginButtonActionPerformed(evt);
             }
         });
-        actionPanel.add(loginButton);
 
         exitButton.setText("Exit");
         exitButton.addActionListener(new java.awt.event.ActionListener() {
@@ -101,11 +84,46 @@ public final class LoginFrame extends javax.swing.JFrame {
                 exitButtonActionPerformed(evt);
             }
         });
-        actionPanel.add(exitButton);
 
-        getContentPane().add(actionPanel, java.awt.BorderLayout.SOUTH);
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(usernameLabel)
+                    .addComponent(passwordLabel))
+                .addGap(26, 26, 26)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(usernameField, javax.swing.GroupLayout.DEFAULT_SIZE, 240, Short.MAX_VALUE)
+                    .addComponent(passwordField)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(loginButton, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(exitButton, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(16, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(usernameLabel)
+                    .addComponent(usernameField, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(passwordLabel)
+                    .addComponent(passwordField, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(exitButton, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(loginButton, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(22, Short.MAX_VALUE))
+        );
 
         pack();
+        setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
     private void passwordFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordFieldActionPerformed
@@ -132,35 +150,41 @@ public final class LoginFrame extends javax.swing.JFrame {
         }
 
         setBusy(true);
-        new SwingWorker<Optional<User>, Void>() {
+        new SwingWorker<Optional<UserSession>, Void>() {
             @Override
-            protected Optional<User> doInBackground() throws SQLException {
-                return viewModel.authenticateAdmin(username, password);
+            protected Optional<UserSession> doInBackground() throws SQLException {
+                return viewModel.authenticate(username, password);
             }
 
             @Override
             protected void done() {
                 try {
-                    Optional<User> authenticated = get();
+                    Optional<UserSession> authenticated = get();
                     if (authenticated.isEmpty()) {
                         JOptionPane.showMessageDialog(LoginFrame.this,
-                                "Nama pengguna atau kata sandi salah, atau akun ini bukan Administrator.",
+                                "Nama pengguna atau kata sandi salah.",
                                 "Gagal Masuk", JOptionPane.ERROR_MESSAGE);
                         return;
                     }
-                    dispose();
-                    new AcademicMainFrame(authenticated.get(), () -> new LoginFrame().setVisible(true))
-                            .setVisible(true);
+
+                    openAuthenticatedSession(authenticated.get());
+
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     showDatabaseError(exception);
                 } catch (ExecutionException exception) {
-                    showDatabaseError(exception.getCause());
+                    handleAuthenticationError(exception.getCause());
                 } finally {
                     setBusy(false);
                 }
             }
         }.execute();
+    }
+
+    private void openAuthenticatedSession(UserSession session) {
+        MainFrame mainFrame = new MainFrame(session, () -> new LoginFrame().setVisible(true));
+        dispose();
+        mainFrame.setVisible(true);
     }
 
     private void setBusy(boolean busy) {
@@ -170,17 +194,30 @@ public final class LoginFrame extends javax.swing.JFrame {
         exitButton.setEnabled(!busy);
     }
 
+    private void handleAuthenticationError(Throwable exception) {
+        if (exception instanceof InvalidAccountException
+                || exception instanceof IllegalArgumentException) {
+            JOptionPane.showMessageDialog(this, exception.getMessage(),
+                    "Akun Tidak Valid", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        showDatabaseError(exception);
+    }
+
     private void showDatabaseError(Throwable exception) {
-        LOGGER.log(Level.SEVERE, "Admin sign-in failed.", exception);
+        LOGGER.log(Level.SEVERE, "Sign-in failed.", exception);
         JOptionPane.showMessageDialog(this,
                 "Layanan masuk tidak tersedia. Periksa pengaturan koneksi basis data, lalu coba lagi.",
                 "Kesalahan Masuk", JOptionPane.ERROR_MESSAGE);
     }
 
+    public static void main(String args[]) {
+        applyNimbusLookAndFeel();
+        java.awt.EventQueue.invokeLater(() -> new LoginFrame().setVisible(true));
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JPanel actionPanel;
     private javax.swing.JButton exitButton;
-    private javax.swing.JPanel formPanel;
     private javax.swing.JButton loginButton;
     private javax.swing.JPasswordField passwordField;
     private javax.swing.JLabel passwordLabel;

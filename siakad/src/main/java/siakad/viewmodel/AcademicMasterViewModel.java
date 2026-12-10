@@ -22,9 +22,11 @@ import siakad.model.Lecturer;
 import siakad.model.Student;
 import siakad.model.StudyProgram;
 import siakad.model.TimeSlot;
+import siakad.security.SessionContext;
 import siakad.util.ValidationHelper;
 
 public class AcademicMasterViewModel {
+    public AcademicMasterViewModel() { SessionContext.requireAdmin(); }
     private final StudentDAO studentDAO = new StudentDAO();
     private final LecturerDAO lecturerDAO = new LecturerDAO();
     private final CourseDAO courseDAO = new CourseDAO();

@@ -50,7 +50,6 @@ public final class TaskPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        topPanel = new javax.swing.JPanel();
         formPanel = new javax.swing.JPanel();
         idLabel = new javax.swing.JLabel();
         idField = new javax.swing.JTextField();
@@ -62,7 +61,6 @@ public final class TaskPanel extends javax.swing.JPanel {
         titleField = new javax.swing.JTextField();
         deadlineLabel = new javax.swing.JLabel();
         deadlineField = new javax.swing.JTextField();
-        descriptionPanel = new javax.swing.JPanel();
         descriptionLabel = new javax.swing.JLabel();
         descriptionScrollPane = new javax.swing.JScrollPane();
         descriptionArea = new javax.swing.JTextArea();
@@ -78,18 +76,14 @@ public final class TaskPanel extends javax.swing.JPanel {
         setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
         setLayout(new java.awt.BorderLayout(8, 8));
 
-        topPanel.setLayout(new java.awt.BorderLayout(6, 6));
-
         formPanel.setLayout(new java.awt.GridLayout(0, 2, 6, 6));
 
         idLabel.setText("Task ID (manual)");
         formPanel.add(idLabel);
-
         formPanel.add(idField);
 
         courseClassLabel.setText("Course class");
         formPanel.add(courseClassLabel);
-
         formPanel.add(courseClassCombo);
 
         filterLabel.setText("Filter list");
@@ -104,30 +98,22 @@ public final class TaskPanel extends javax.swing.JPanel {
 
         titleLabel.setText("Title (required, max 150)");
         formPanel.add(titleLabel);
-
         formPanel.add(titleField);
 
         deadlineLabel.setText("Deadline (yyyy-MM-dd HH:mm:ss)");
         formPanel.add(deadlineLabel);
-
         formPanel.add(deadlineField);
 
-        topPanel.add(formPanel, java.awt.BorderLayout.NORTH);
-
-        descriptionPanel.setLayout(new java.awt.GridLayout(1, 2, 6, 6));
-
         descriptionLabel.setText("Description");
-        descriptionPanel.add(descriptionLabel);
+        formPanel.add(descriptionLabel);
 
         descriptionArea.setColumns(30);
         descriptionArea.setRows(3);
         descriptionScrollPane.setViewportView(descriptionArea);
 
-        descriptionPanel.add(descriptionScrollPane);
+        formPanel.add(descriptionScrollPane);
 
-        topPanel.add(descriptionPanel, java.awt.BorderLayout.CENTER);
-
-        add(topPanel, java.awt.BorderLayout.NORTH);
+        add(formPanel, java.awt.BorderLayout.NORTH);
 
         table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -148,8 +134,6 @@ public final class TaskPanel extends javax.swing.JPanel {
         tableScrollPane.setViewportView(table);
 
         add(tableScrollPane, java.awt.BorderLayout.CENTER);
-
-        actionPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
         addButton.setText("Add");
         addButton.addActionListener(new java.awt.event.ActionListener() {
@@ -412,7 +396,6 @@ public final class TaskPanel extends javax.swing.JPanel {
     private javax.swing.JButton deleteButton;
     private javax.swing.JTextArea descriptionArea;
     private javax.swing.JLabel descriptionLabel;
-    private javax.swing.JPanel descriptionPanel;
     private javax.swing.JScrollPane descriptionScrollPane;
     private javax.swing.JComboBox<Object> filterCombo;
     private javax.swing.JLabel filterLabel;
@@ -425,7 +408,6 @@ public final class TaskPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane tableScrollPane;
     private javax.swing.JTextField titleField;
     private javax.swing.JLabel titleLabel;
-    private javax.swing.JPanel topPanel;
     private javax.swing.JButton updateButton;
     // End of variables declaration//GEN-END:variables
 }

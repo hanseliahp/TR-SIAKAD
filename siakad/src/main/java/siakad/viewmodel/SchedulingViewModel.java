@@ -19,9 +19,11 @@ import siakad.model.Course;
 import siakad.model.CourseClass;
 import siakad.model.Lecturer;
 import siakad.model.TimeSlot;
+import siakad.security.SessionContext;
 import siakad.util.ValidationHelper;
 
 public class SchedulingViewModel {
+    public SchedulingViewModel() { SessionContext.requireAdmin(); }
     private final AcademicPeriodDAO academicPeriodDAO = new AcademicPeriodDAO();
     private final ClassroomDAO classroomDAO = new ClassroomDAO();
     private final TimeSlotDAO timeSlotDAO = new TimeSlotDAO();

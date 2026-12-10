@@ -19,117 +19,88 @@
     <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
     <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
   </AuxValues>
+
   <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout">
     <Property name="horizontalGap" type="int" value="8"/>
     <Property name="verticalGap" type="int" value="8"/>
   </Layout>
   <SubComponents>
-    <Container class="javax.swing.JPanel" name="topPanel">
+    <Container class="javax.swing.JPanel" name="formPanel">
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
           <BorderConstraints direction="North"/>
         </Constraint>
       </Constraints>
 
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout">
+      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
+        <Property name="rows" type="int" value="0"/>
+        <Property name="columns" type="int" value="2"/>
         <Property name="horizontalGap" type="int" value="6"/>
         <Property name="verticalGap" type="int" value="6"/>
       </Layout>
       <SubComponents>
-        <Container class="javax.swing.JPanel" name="formPanel">
-          <Constraints>
-            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
-              <BorderConstraints direction="North"/>
-            </Constraint>
-          </Constraints>
+        <Component class="javax.swing.JLabel" name="idLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Task ID (manual)"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JTextField" name="idField">
+        </Component>
+        <Component class="javax.swing.JLabel" name="courseClassLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Course class"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JComboBox" name="courseClassCombo">
+          <AuxValues>
+            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;CourseClass&gt;"/>
+          </AuxValues>
+        </Component>
+        <Component class="javax.swing.JLabel" name="filterLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Filter list"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JComboBox" name="filterCombo">
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="filterComboActionPerformed"/>
+          </Events>
+          <AuxValues>
+            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;Object&gt;"/>
+          </AuxValues>
+        </Component>
+        <Component class="javax.swing.JLabel" name="titleLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Title (required, max 150)"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JTextField" name="titleField">
+        </Component>
+        <Component class="javax.swing.JLabel" name="deadlineLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Deadline (yyyy-MM-dd HH:mm:ss)"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JTextField" name="deadlineField">
+        </Component>
+        <Component class="javax.swing.JLabel" name="descriptionLabel">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Description"/>
+          </Properties>
+        </Component>
+        <Container class="javax.swing.JScrollPane" name="descriptionScrollPane">
+          <AuxValues>
+            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+          </AuxValues>
 
-          <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
-            <Property name="rows" type="int" value="0"/>
-            <Property name="columns" type="int" value="2"/>
-            <Property name="horizontalGap" type="int" value="6"/>
-            <Property name="verticalGap" type="int" value="6"/>
-          </Layout>
+          <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
-            <Component class="javax.swing.JLabel" name="idLabel">
+            <Component class="javax.swing.JTextArea" name="descriptionArea">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Task ID (manual)"/>
+                <Property name="columns" type="int" value="30"/>
+                <Property name="rows" type="int" value="3"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JTextField" name="idField">
-            </Component>
-            <Component class="javax.swing.JLabel" name="courseClassLabel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Course class"/>
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JComboBox" name="courseClassCombo">
-              <AuxValues>
-                <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;CourseClass&gt;"/>
-              </AuxValues>
-            </Component>
-            <Component class="javax.swing.JLabel" name="filterLabel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Filter list"/>
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JComboBox" name="filterCombo">
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="filterComboActionPerformed"/>
-              </Events>
-              <AuxValues>
-                <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;Object&gt;"/>
-              </AuxValues>
-            </Component>
-            <Component class="javax.swing.JLabel" name="titleLabel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Title (required, max 150)"/>
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JTextField" name="titleField">
-            </Component>
-            <Component class="javax.swing.JLabel" name="deadlineLabel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Deadline (yyyy-MM-dd HH:mm:ss)"/>
-              </Properties>
-            </Component>
-            <Component class="javax.swing.JTextField" name="deadlineField">
-            </Component>
-          </SubComponents>
-        </Container>
-        <Container class="javax.swing.JPanel" name="descriptionPanel">
-          <Constraints>
-            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription">
-              <BorderConstraints direction="Center"/>
-            </Constraint>
-          </Constraints>
-
-          <Layout class="org.netbeans.modules.form.compat2.layouts.DesignGridLayout">
-            <Property name="rows" type="int" value="1"/>
-            <Property name="columns" type="int" value="2"/>
-            <Property name="horizontalGap" type="int" value="6"/>
-            <Property name="verticalGap" type="int" value="6"/>
-          </Layout>
-          <SubComponents>
-            <Component class="javax.swing.JLabel" name="descriptionLabel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Description"/>
-              </Properties>
-            </Component>
-            <Container class="javax.swing.JScrollPane" name="descriptionScrollPane">
-              <AuxValues>
-                <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
-              </AuxValues>
-
-              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
-              <SubComponents>
-                <Component class="javax.swing.JTextArea" name="descriptionArea">
-                  <Properties>
-                    <Property name="columns" type="int" value="30"/>
-                    <Property name="rows" type="int" value="3"/>
-                  </Properties>
-                </Component>
-              </SubComponents>
-            </Container>
           </SubComponents>
         </Container>
       </SubComponents>
@@ -168,9 +139,7 @@
         </Constraint>
       </Constraints>
 
-      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout">
-        <Property name="alignment" type="int" value="0"/>
-      </Layout>
+      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignFlowLayout"/>
       <SubComponents>
         <Component class="javax.swing.JButton" name="addButton">
           <Properties>
