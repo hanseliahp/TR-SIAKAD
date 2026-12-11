@@ -56,10 +56,13 @@ public final class StudentDashboardPanel extends javax.swing.JPanel {
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(nameLabel)
-            .addComponent(roleLabel)
-            .addComponent(kstLabel)
-            .addComponent(taskLabel)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(nameLabel)
+                    .addComponent(roleLabel)
+                    .addComponent(kstLabel)
+                    .addComponent(taskLabel))
+                .addContainerGap(263, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -71,7 +74,7 @@ public final class StudentDashboardPanel extends javax.swing.JPanel {
                 .addComponent(kstLabel)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(taskLabel)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 189, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 

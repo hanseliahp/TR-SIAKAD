@@ -88,10 +88,8 @@ public class TaskGradeDAO extends SessionBoundDAO {
                 requireRegistrationForClass(connection, courseClassId, grade.getRegistrationId());
                 Integer existingId = findExistingId(connection, grade.getTaskId(), grade.getRegistrationId());
                 if (existingId == null) {
-                    if (grade.getId() == null || grade.getId() <= 0) {
-                        throw new IllegalArgumentException("Enter a positive ID for this new task grade record.");
-                    }
-                    insert(connection, grade);
+                    int newId = grade.getId() != null && grade.getId() > 0 ? grade.getId() : nextId(connection);
+                    insert(connection, newId, grade);
                 } else {
                     if (grade.getId() != null && !grade.getId().equals(existingId)) {
                         throw new IllegalStateException("This task record changed. Refresh the list and try again.");
@@ -138,10 +136,8 @@ public class TaskGradeDAO extends SessionBoundDAO {
                 requireRegistrationForClass(connection, courseClassId, grade.getRegistrationId());
                 Integer existingId = findExistingId(connection, grade.getTaskId(), grade.getRegistrationId());
                 if (existingId == null) {
-                    if (grade.getId() == null || grade.getId() <= 0) {
-                        throw new IllegalArgumentException("Enter a positive ID for this new task submission/grade record.");
-                    }
-                    insert(connection, grade);
+                    int newId = grade.getId() != null && grade.getId() > 0 ? grade.getId() : nextId(connection);
+                    insert(connection, newId, grade);
                 } else {
                     if (grade.getId() != null && !grade.getId().equals(existingId)) {
                         throw new IllegalStateException("This task record changed. Refresh the list and try again.");
@@ -203,11 +199,20 @@ public class TaskGradeDAO extends SessionBoundDAO {
         }
     }
 
-    private static void insert(Connection connection, TaskGrade grade) throws SQLException {
+    private static int nextId(Connection connection) throws SQLException {
+        String sql = "SELECT COALESCE(MAX(id_nilai_tugas), 0) + 1 FROM nilai_tugas FOR UPDATE";
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+            result.next();
+            return result.getInt(1);
+        }
+    }
+
+    private static void insert(Connection connection, int id, TaskGrade grade) throws SQLException {
         String sql = "INSERT INTO nilai_tugas (id_nilai_tugas, id_tugas, id_registrasi, tanggal_kumpul, nilai_tugas) "
                 + "VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, grade.getId());
+            statement.setInt(1, id);
             statement.setInt(2, grade.getTaskId());
             statement.setInt(3, grade.getRegistrationId());
             setNullableTimestamp(statement, 4, grade.getSubmissionDate());

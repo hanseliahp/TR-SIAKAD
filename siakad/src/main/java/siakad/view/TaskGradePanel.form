@@ -66,20 +66,6 @@
             <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;Task&gt;"/>
           </AuxValues>
         </Component>
-        <Component class="javax.swing.JLabel" name="recordIdLabel">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Grade record ID (required for a new record)"/>
-          </Properties>
-        </Component>
-        <Component class="javax.swing.JTextField" name="recordIdField">
-        </Component>
-        <Component class="javax.swing.JLabel" name="submissionDateLabel">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Submission date (optional, yyyy-MM-dd HH:mm:ss)"/>
-          </Properties>
-        </Component>
-        <Component class="javax.swing.JTextField" name="submissionDateField">
-        </Component>
         <Component class="javax.swing.JLabel" name="scoreLabel">
           <Properties>
             <Property name="text" type="java.lang.String" value="Task score (optional, 0-100)"/>

@@ -56,7 +56,7 @@ public class TaskGradeViewModel {
             throw new IllegalArgumentException("Task score must be a number from 0 to 100, or left blank.");
         }
         if (taskGrade.getSubmissionDate() == null && taskGrade.getScore() == null && taskGrade.getId() == null) {
-            throw new IllegalArgumentException("Enter a submission date or score, or leave both blank for an existing record.");
+            throw new IllegalArgumentException("Enter a task score for this student.");
         }
         return switch (SessionContext.requireSession().getRole()) {
             case ADMIN -> taskGradeDAO.saveForClass(courseClassId, taskGrade);

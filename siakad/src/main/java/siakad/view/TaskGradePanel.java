@@ -55,10 +55,6 @@ public final class TaskGradePanel extends javax.swing.JPanel {
         courseClassCombo = new javax.swing.JComboBox<>();
         taskLabel = new javax.swing.JLabel();
         taskCombo = new javax.swing.JComboBox<>();
-        recordIdLabel = new javax.swing.JLabel();
-        recordIdField = new javax.swing.JTextField();
-        submissionDateLabel = new javax.swing.JLabel();
-        submissionDateField = new javax.swing.JTextField();
         scoreLabel = new javax.swing.JLabel();
         scoreField = new javax.swing.JTextField();
         tableScrollPane = new javax.swing.JScrollPane();
@@ -91,14 +87,6 @@ public final class TaskGradePanel extends javax.swing.JPanel {
             }
         });
         formPanel.add(taskCombo);
-
-        recordIdLabel.setText("Grade record ID (required for a new record)");
-        formPanel.add(recordIdLabel);
-        formPanel.add(recordIdField);
-
-        submissionDateLabel.setText("Submission date (optional, yyyy-MM-dd HH:mm:ss)");
-        formPanel.add(submissionDateLabel);
-        formPanel.add(submissionDateField);
 
         scoreLabel.setText("Task score (optional, 0-100)");
         formPanel.add(scoreLabel);
@@ -255,12 +243,13 @@ public final class TaskGradePanel extends javax.swing.JPanel {
         }
         int modelRow = table.convertRowIndexToModel(row);
         try {
-            String dateText = submissionDateField.getText().trim();
+            Object dateValue = tableModel.getValueAt(modelRow, 6);
+            String dateText = dateValue == null ? "" : String.valueOf(dateValue).trim();
             LocalDateTime submission = dateText.isEmpty() ? null : LocalDateTime.parse(dateText, DATE_FORMAT);
             String scoreText = scoreField.getText().trim();
             Double score = scoreText.isEmpty() ? null : Double.valueOf(scoreText);
-            String recordText = recordIdField.getText().trim();
-            Integer recordId = recordText.isEmpty() ? null : parsePositiveId(recordText);
+            Object recordValue = tableModel.getValueAt(modelRow, 0);
+            Integer recordId = recordValue instanceof Integer id ? id : null;
             int registrationId = (Integer) tableModel.getValueAt(modelRow, 1);
             int studentId = (Integer) tableModel.getValueAt(modelRow, 2);
             TaskGrade grade = new TaskGrade(recordId, taskId, registrationId, studentId, null, null, submission, score);
@@ -269,19 +258,9 @@ public final class TaskGradePanel extends javax.swing.JPanel {
                 loadGrades(classId, taskId);
             });
         } catch (NumberFormatException | DateTimeParseException exception) {
-            showError(new IllegalArgumentException("Enter a positive record ID, valid optional score, and date in yyyy-MM-dd HH:mm:ss format.", exception));
+            showError(new IllegalArgumentException("Enter a valid optional score (0-100).", exception));
         } catch (IllegalArgumentException exception) {
             showError(exception);
-        }
-    }
-
-    private static int parsePositiveId(String value) {
-        try {
-            int id = Integer.parseInt(value);
-            if (id <= 0) throw new NumberFormatException();
-            return id;
-        } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException("Record ID must be a positive integer.", exception);
         }
     }
 
@@ -298,17 +277,11 @@ public final class TaskGradePanel extends javax.swing.JPanel {
 
     private void clearGrades() {
         tableModel.setRowCount(0);
-        recordIdField.setText("");
-        submissionDateField.setText("");
         scoreField.setText("");
     }
 
     private void populateForm() {
         int row = table.convertRowIndexToModel(table.getSelectedRow());
-        Object recordId = tableModel.getValueAt(row, 0);
-        recordIdField.setText(recordId == null ? "" : String.valueOf(recordId));
-        Object date = tableModel.getValueAt(row, 6);
-        submissionDateField.setText(date == null ? "" : String.valueOf(date));
         Object score = tableModel.getValueAt(row, 7);
         scoreField.setText(score == null ? "" : String.valueOf(score));
     }
@@ -340,8 +313,6 @@ public final class TaskGradePanel extends javax.swing.JPanel {
     private void setBusy(boolean busy) {
         courseClassCombo.setEnabled(!busy);
         taskCombo.setEnabled(!busy);
-        recordIdField.setEnabled(!busy);
-        submissionDateField.setEnabled(!busy);
         scoreField.setEnabled(!busy);
         table.setEnabled(!busy);
         saveButton.setEnabled(!busy);
@@ -361,14 +332,10 @@ public final class TaskGradePanel extends javax.swing.JPanel {
     private javax.swing.JComboBox<CourseClass> courseClassCombo;
     private javax.swing.JLabel courseClassLabel;
     private javax.swing.JPanel formPanel;
-    private javax.swing.JTextField recordIdField;
-    private javax.swing.JLabel recordIdLabel;
     private javax.swing.JButton refreshButton;
     private javax.swing.JButton saveButton;
     private javax.swing.JTextField scoreField;
     private javax.swing.JLabel scoreLabel;
-    private javax.swing.JTextField submissionDateField;
-    private javax.swing.JLabel submissionDateLabel;
     private javax.swing.JTable table;
     private javax.swing.JScrollPane tableScrollPane;
     private javax.swing.JComboBox<Task> taskCombo;

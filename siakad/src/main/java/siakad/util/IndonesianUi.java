@@ -253,6 +253,8 @@ public final class IndonesianUi {
             Map.entry("Select a registered student.", "Pilih mahasiswa yang terdaftar."),
             Map.entry("Task score must be a number from 0 to 100, or left blank.", "Nilai tugas harus berupa angka antara 0 dan 100, atau dikosongkan."),
             Map.entry("Enter a submission date or score, or leave both blank for an existing record.", "Masukkan tanggal pengumpulan atau nilai, atau kosongkan keduanya untuk mempertahankan data yang ada."),
+            Map.entry("Enter a task score for this student.", "Masukkan nilai tugas untuk mahasiswa ini."),
+            Map.entry("Enter a valid optional score (0-100).", "Masukkan nilai opsional yang valid (0-100)."),
             Map.entry("Select a valid task.", "Pilih tugas yang valid."),
             Map.entry("A valid faculty is required.", "Fakultas yang valid wajib dipilih."),
             Map.entry("This task has submission or grade records and cannot be deleted.", "Tugas ini memiliki data pengumpulan atau penilaian sehingga tidak dapat dihapus."),
