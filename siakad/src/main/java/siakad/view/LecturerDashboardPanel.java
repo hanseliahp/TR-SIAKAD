@@ -34,16 +34,39 @@ public final class LecturerDashboardPanel extends javax.swing.JPanel {
         scheduleCountLabel = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        setLayout(new java.awt.GridLayout(0, 1, 8, 8));
 
         nameLabel.setText("Dosen: memuat...");
-        add(nameLabel);
+
         roleLabel.setText("Role: Dosen");
-        add(roleLabel);
+
         classCountLabel.setText("Jumlah kelas: memuat...");
-        add(classCountLabel);
+
         scheduleCountLabel.setText("Jumlah jadwal: memuat...");
-        add(scheduleCountLabel);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(nameLabel)
+                    .addComponent(roleLabel)
+                    .addComponent(classCountLabel)
+                    .addComponent(scheduleCountLabel))
+                .addContainerGap(252, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(nameLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(roleLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(classCountLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(scheduleCountLabel)
+                .addGap(0, 192, Short.MAX_VALUE))
+        );
     }// </editor-fold>//GEN-END:initComponents
 
     private void loadSummary() {
