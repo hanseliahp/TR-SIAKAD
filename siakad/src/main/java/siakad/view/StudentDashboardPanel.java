@@ -43,16 +43,36 @@ public final class StudentDashboardPanel extends javax.swing.JPanel {
         taskLabel = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        setLayout(new java.awt.GridLayout(0, 1, 8, 8));
 
         nameLabel.setText("Mahasiswa: memuat...");
-        add(nameLabel);
+
         roleLabel.setText("Role: Mahasiswa");
-        add(roleLabel);
+
         kstLabel.setText("Mata kuliah terdaftar: memuat...");
-        add(kstLabel);
+
         taskLabel.setText("Tugas tersedia: memuat...");
-        add(taskLabel);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(nameLabel)
+            .addComponent(roleLabel)
+            .addComponent(kstLabel)
+            .addComponent(taskLabel)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(nameLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(roleLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(kstLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(taskLabel)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
     }// </editor-fold>//GEN-END:initComponents
 
     private void loadSummary() {
